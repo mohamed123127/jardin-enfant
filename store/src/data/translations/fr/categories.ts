@@ -6,6 +6,7 @@ export const categories = {
   catBabies: "Bébé",
   catSets2: "Ensemble 2 pièces",
   catSets3: "Ensemble 3 pièces",
+  catRobe: "Robes",
   catTshirts: "T-Shirt",
   catPants: "Pantalon",
 };
