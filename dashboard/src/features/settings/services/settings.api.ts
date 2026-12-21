@@ -1,0 +1,39 @@
+import { apiClient } from '@/lib/api-client';
+import type { AppSettings, Color, Size } from '@/lib/types';
+
+export type ColorInput = Pick<Color, 'nameAr' | 'nameFr' | 'hex' | 'family'>;
+export type SizeInput = Pick<Size, 'name' | 'maxName' | 'unitName' | 'order'>;
+
+export const colorsApi = {
+  list: async () => (await apiClient.get<Color[]>('/colors')).data,
+  create: async (data: ColorInput) => (await apiClient.post<Color>('/colors', data)).data,
+  update: async (id: number, data: Partial<ColorInput>) =>
+    (await apiClient.patch<Color>(`/colors/${id}`, data)).data,
+  remove: async (id: number) => {
+    await apiClient.delete(`/colors/${id}`);
+  },
+};
+
+export const sizesApi = {
+  list: async () => (await apiClient.get<Size[]>('/sizes')).data,
+  create: async (data: SizeInput) => (await apiClient.post<Size>('/sizes', data)).data,
+  update: async (id: number, data: Partial<SizeInput>) =>
+    (await apiClient.patch<Size>(`/sizes/${id}`, data)).data,
+  remove: async (id: number) => {
+    await apiClient.delete(`/sizes/${id}`);
+  },
+};
+
+import type { Wilaya } from '@/lib/types';
+
+export const wilayasApi = {
+  list: async () => (await apiClient.get<Wilaya[]>('/wilayas')).data,
+  update: async (id: number, data: { homeFee?: number; deskFee?: number }) =>
+    (await apiClient.patch<Wilaya>(`/wilayas/${id}`, data)).data,
+};
+
+export const appSettingsApi = {
+  get: async () => (await apiClient.get<AppSettings>('/settings')).data,
+  update: async (data: Partial<AppSettings>) =>
+    (await apiClient.patch<AppSettings>('/settings', data)).data,
+};

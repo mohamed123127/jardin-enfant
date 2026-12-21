@@ -1,26 +1,107 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fdf8ec;
+  --foreground: #2b2a1a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-brand: #ff7a00;
+  --color-brand-soft: #fff4e8;
+  --color-brand-dark: #e56a00;
+  --color-sale: #ff2d55;
+  --color-sale-soft: #ffe8ed;
+  --color-leaf: #2f6b2f;
+  --color-ok: #0f9d58;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Eid al-Fitr theme */
+  --color-eid-cream: #fdf8ec;
+  --color-eid-sand: #f8f1dd;
+  --color-eid-line: #ece3c8;
+  --color-eid-green: #2e5a14;
+  --color-eid-olive: #56871f;
+  --color-eid-leaf: #7aa836;
+  --color-eid-gold: #f6b21b;
+  --color-eid-gold-deep: #e89a00;
+  --color-eid-gold-soft: #fde7a3;
+  --color-eid-ink: #2b2a1a;
+  --color-eid-muted: #77725c;
+  --color-eid-orange: #f58a1f;
+  --color-eid-heart: #e4573d;
+
+  --font-sans: var(--font-jakarta), var(--font-cairo), system-ui, sans-serif;
+  --font-display: var(--font-baloo), var(--font-cairo), system-ui, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
+
+html[dir="rtl"] body {
+  font-family: var(--font-cairo), var(--font-jakarta), system-ui, sans-serif;
+}
+
+html[dir="rtl"] .font-display {
+  font-family: var(--font-cairo), var(--font-baloo), system-ui, sans-serif;
+  font-weight: 800;
+}
+
+.price {
+  font-feature-settings: "tnum";
+  letter-spacing: 0.02em;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes eid-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(6px) rotate(var(--r, 0deg)); }
+}
+.eid-float {
+  animation: eid-float 5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eid-float { animation: none; }
+}
+
+/* Two stacked range inputs make one min/max price slider: only the thumbs take clicks. */
+.dual-range {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: none;
+  background: transparent;
+}
+.dual-range::-webkit-slider-runnable-track { background: transparent; }
+.dual-range::-moz-range-track { background: transparent; }
+.dual-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 4px solid var(--color-eid-green);
+  box-shadow: 0 2px 6px rgb(46 90 20 / 0.3);
+  cursor: grab;
+}
+.dual-range::-moz-range-thumb {
+  pointer-events: auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 4px solid var(--color-eid-green);
+  box-shadow: 0 2px 6px rgb(46 90 20 / 0.3);
+  cursor: grab;
+}
+.dual-range:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--color-eid-gold); outline-offset: 1px; }
+.dual-range:focus-visible::-moz-range-thumb { outline: 3px solid var(--color-eid-gold); outline-offset: 1px; }

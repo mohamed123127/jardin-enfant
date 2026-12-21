@@ -1,0 +1,380 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum SizeUnit {
+  months
+  years
+}
+
+enum Gender {
+  boy
+  girl
+  unisex
+}
+
+/// The basic colors the store filter shows. Every color belongs to one.
+enum ColorFamily {
+  black
+  white
+  gray
+  red
+  pink
+  orange
+  yellow
+  green
+  blue
+  purple
+  brown
+  beige
+}
+
+model Color {
+  id     Int         @id @default(autoincrement())
+  nameAr String      @unique
+  nameFr String      @unique
+  hex    String      @unique
+  family ColorFamily @default(gray)
+
+  variants Variant[]
+  images   Image[]
+
+  @@map("colors")
+}
+
+model Size {
+  id       Int      @id @default(autoincrement())
+  name     Int
+  // The top of the age range. A single age has maxName == name.
+  maxName  Int
+  unitName SizeUnit
+  order    Int
+
+  variants Variant[]
+  measures SizeMeasure[]
+
+  @@unique([name, maxName, unitName])
+  @@map("sizes")
+}
+
+model Product {
+  id                Int      @id @default(autoincrement())
+  barcode           Int      @unique
+  name              String
+  description       String   @default("")
+  purchasePrice     Int
+  sellingPrice      Int
+  oldPrice          Int?
+  gender            Gender
+  isVisible         Boolean  @default(true)
+  lastVariantNumber Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  variants Variant[]
+  images   Image[]
+  measures SizeMeasure[]
+
+  @@index([createdAt, id])
+  @@map("products")
+}
+
+model Variant {
+  id        Int    @id @default(autoincrement())
+  productId Int
+  sizeId    Int
+  colorId   Int
+  barcode   BigInt @unique
+  stock     Int
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size    Size    @relation(fields: [sizeId], references: [id], onDelete: Restrict)
+  color   Color   @relation(fields: [colorId], references: [id], onDelete: Restrict)
+
+  orderItems OrderItem[]
+
+  @@unique([productId, sizeId, colorId])
+  @@map("variants")
+}
+
+model Image {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  colorId   Int?
+  path      String  @unique
+  isMain    Boolean @default(false)
+  /// Place in the product gallery. The API writes 0..n-1; ties break by id.
+  position  Int     @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  color   Color?  @relation(fields: [colorId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+  @@map("images")
+}
+
+// ─── Management side ─────────────────────────────────────────────────────────
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("admins")
+}
+
+/// The 69 wilayas of Algeria. Reference data: created by the migration, only the fees change.
+model Wilaya {
+  id      Int    @id
+  nameFr  String
+  nameAr  String
+  homeFee Int    @default(0)
+  deskFee Int    @default(0)
+
+  orders Order[]
+
+  @@map("wilayas")
+}
+
+enum DeliveryType {
+  home
+  desk
+}
+
+enum ShipmentStatus {
+  none
+  creating
+  created
+  failed
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  shipped
+  delivered
+  cancelled
+  returned
+}
+
+model Order {
+  id           Int          @id @default(autoincrement())
+  /// The unguessable id of the customer's confirmation link.
+  publicId     String       @unique @default(uuid())
+  /// Idempotency key: one per checkout attempt, so a retried request never makes a second order.
+  requestId    String?      @unique
+  customerName String
+  phone        String
+  wilayaId     Int
+  commune      String
+  address      String?
+  deliveryType DeliveryType
+  stopDeskId   String?
+  stopDeskName String?
+  subtotal     Int
+  deliveryFee  Int
+  total        Int
+  /// DZD taken off the clothes by a coupon. total = subtotal - discount + deliveryFee.
+  discount     Int          @default(0)
+  /// The code of the coupon this order used.
+  couponCode   String?
+  status       OrderStatus  @default(pending)
+  note         String?
+  deliveredAt  DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  shipmentStatus    ShipmentStatus @default(none)
+  /// When the current `creating` claim was taken. A claim older than two minutes is stale.
+  shipmentClaimedAt DateTime?
+  trackingNumber    String?        @unique
+  shipmentError     String?
+  /// When a parcel that failed for a temporary reason is tried again. Null: the owner must fix the order.
+  shipmentRetryAt   DateTime?
+  /// When the carrier was last asked where the parcel is.
+  trackingCheckedAt DateTime?
+
+  wilaya         Wilaya      @relation(fields: [wilayaId], references: [id], onDelete: Restrict)
+  items          OrderItem[]
+  earnedCoupon   Coupon?     @relation("EarnedCoupon")
+  redeemedCoupon Coupon?     @relation("RedeemedCoupon")
+
+  @@index([status, createdAt])
+  @@index([phone])
+  @@index([createdAt])
+  @@index([shipmentStatus, shipmentRetryAt])
+  @@map("orders")
+}
+
+/// A line of an order. Names and prices are copied, so the order stays the same
+/// when the product is edited or deleted later.
+model OrderItem {
+  id          Int    @id @default(autoincrement())
+  orderId     Int
+  variantId   Int?
+  productId   Int?
+  productName String
+  sizeName    String
+  colorName   String
+  unitPrice   Int
+  /// The crossed-out price at order time. Above unitPrice, the piece was on promo.
+  oldPrice    Int?
+  unitCost    Int
+  quantity    Int
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+/// A discount code, usable once. Its status is derived from these columns (see coupons/coupon.ts).
+model Coupon {
+  id              Int       @id @default(autoincrement())
+  code            String    @unique
+  value           Int
+  /// The order that earned it. Null: created by hand.
+  earnedOrderId   Int?      @unique
+  /// The order that used it.
+  redeemedOrderId Int?      @unique
+  /// Null: waiting for the delivery of the order that earned it.
+  activatedAt     DateTime?
+  expiresAt       DateTime?
+  disabledAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  earnedOrder   Order? @relation("EarnedCoupon", fields: [earnedOrderId], references: [id], onDelete: Restrict)
+  redeemedOrder Order? @relation("RedeemedCoupon", fields: [redeemedOrderId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt, id])
+  @@map("coupons")
+}
+
+enum TransactionType {
+  income
+  expense
+}
+
+/// Money in or out that is not an order: rent, ads, packaging, a supplier payment...
+model Transaction {
+  id        Int             @id @default(autoincrement())
+  type      TransactionType
+  category  String
+  amount    Int
+  note      String?
+  date      DateTime        @db.Date
+  createdAt DateTime        @default(now())
+
+  @@index([date])
+  @@map("transactions")
+}
+
+enum CostCurrency {
+  DA
+  USD
+  EUR
+  RMB
+}
+
+enum PriceMode {
+  manual
+  percentage
+  multiplier
+  formula
+}
+
+/// The shop's settings: one row, id = 1, created by the migration.
+model Setting {
+  id                Int          @id @default(1)
+  /// Whether orders give new coupons. Coupons that already exist are not touched.
+  couponsEarning    Boolean      @default(false)
+  /// DA for one unit of the currency.
+  rateUsd           Float
+  rateEur           Float
+  rateRmb           Float
+  defaultShipping   Int
+  defaultOtherFees  Int
+  defaultCurrency   CostCurrency
+  defaultMode       PriceMode
+  defaultMargin     Float
+  defaultMultiplier Float
+  defaultFormula    String
+
+  @@map("settings")
+}
+
+/// Measurements in cm of one size of a product (not per color).
+model SizeMeasure {
+  id           Int    @id @default(autoincrement())
+  productId    Int
+  sizeId       Int
+  shirtLength  Float?
+  sleeveLength Float?
+  pantsLength  Float?
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size    Size    @relation(fields: [sizeId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, sizeId])
+  @@map("size_measures")
+}
+
+enum NotifyEventType {
+  store_opening
+  promotion
+  new_collection
+  other
+}
+
+enum NotifySignupStatus {
+  pending
+  sent
+  failed
+}
+
+/// Something the owner announces by email on a date. The coming-soon page signs visitors up to the active one.
+model NotifyEvent {
+  id        Int             @id @default(autoincrement())
+  type      NotifyEventType
+  title     String
+  subject   String
+  message   String
+  /// When the email goes out.
+  sendAt    DateTime
+  /// Only one event takes signups at a time.
+  active    Boolean         @default(false)
+  /// When the last email of this event went out. Null while some are waiting.
+  sentAt    DateTime?
+  createdAt DateTime        @default(now())
+
+  signups NotifySignup[]
+
+  @@map("notify_events")
+}
+
+model NotifySignup {
+  id        Int                @id @default(autoincrement())
+  eventId   Int
+  email     String
+  status    NotifySignupStatus @default(pending)
+  attempts  Int                @default(0)
+  error     String?
+  sentAt    DateTime?
+  createdAt DateTime           @default(now())
+
+  event NotifyEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, email])
+  @@index([eventId, status])
+  @@map("notify_signups")
+}

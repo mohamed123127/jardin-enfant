@@ -1,0 +1,2361 @@
+{
+ "colors": [
+  {
+   "nameFr": "Beige",
+   "nameAr": "بيج",
+   "hex": "#D9C3A0"
+  },
+  {
+   "nameFr": "Blanc",
+   "nameAr": "أبيض",
+   "hex": "#FFFFFF"
+  },
+  {
+   "nameFr": "Bleu",
+   "nameAr": "أزرق",
+   "hex": "#2F6FDE"
+  },
+  {
+   "nameFr": "Gris",
+   "nameAr": "رمادي",
+   "hex": "#9CA3AF"
+  },
+  {
+   "nameFr": "Marron",
+   "nameAr": "بني",
+   "hex": "#6B4226"
+  },
+  {
+   "nameFr": "Mauve",
+   "nameAr": "موف",
+   "hex": "#9B6FC4"
+  },
+  {
+   "nameFr": "Moutarde",
+   "nameAr": "خردلي",
+   "hex": "#D9A521"
+  },
+  {
+   "nameFr": "Noir",
+   "nameAr": "أسود",
+   "hex": "#111111"
+  },
+  {
+   "nameFr": "Rose",
+   "nameAr": "وردي",
+   "hex": "#F4A0B9"
+  },
+  {
+   "nameFr": "Vert",
+   "nameAr": "أخضر",
+   "hex": "#4A7C3A"
+  }
+ ],
+ "sizes": [
+  {
+   "name": 1,
+   "unitName": "years"
+  },
+  {
+   "name": 2,
+   "unitName": "years"
+  },
+  {
+   "name": 3,
+   "unitName": "years"
+  },
+  {
+   "name": 4,
+   "unitName": "years"
+  },
+  {
+   "name": 5,
+   "unitName": "years"
+  },
+  {
+   "name": 6,
+   "unitName": "years"
+  },
+  {
+   "name": 7,
+   "unitName": "years"
+  },
+  {
+   "name": 8,
+   "unitName": "years"
+  },
+  {
+   "name": 9,
+   "unitName": "years"
+  },
+  {
+   "name": 10,
+   "unitName": "years"
+  },
+  {
+   "name": 11,
+   "unitName": "years"
+  }
+ ],
+ "products": [
+  {
+   "id": 11,
+   "name": "Ensemble 3 pièces 2Lapin",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2000,
+   "oldPrice": 3800,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "a93d03c4-32cf-48ad-9233-c677f9012872_cxsgen",
+    "photo_5881961917104985431_y_kgueak",
+    "photo_5881961917104985429_y_wta6lw",
+    "994ecc96-5e67-48f0-8710-4c3809592612_zpmhlj",
+    "c9b9bd9e-6acf-443c-8f93-e2eacc0ed121_n9q48j",
+    "photo_5881961917104985430_y_nlrgeh"
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Ensemble 3 pièces Craavf",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2500,
+   "oldPrice": 4200,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "photo_5881961917104985432_y_c6devi",
+    "photo_5881961917104985433_y_qherfb",
+    "photo_5881961917104985435_y_hnu2z7",
+    "photo_5881961917104985448_y_ejbuva",
+    "Creativ1_fkdqjq_drufcq"
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Ensemble 2 pièces Coeur",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2000,
+   "oldPrice": 4800,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "2515907c-7bb9-43b2-b42b-4ffc29fde972_ge4t9u",
+    "cc2b879d-4c8e-4b02-9909-344fe8dc8b61_bifuyp",
+    "1000010023_cfg2s3",
+    "1000010019_ww0gj3",
+    "0d474f5a-17e1-4d11-90a8-d8c84b941c1f_o1ps9b"
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Ensemble 4 pièces B",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2500,
+   "oldPrice": 5200,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "eef5cbeb-e1c7-4278-a508-e2890798c2c2_carwp5",
+    "89b601b6-5a98-458e-ae7c-f9077428b0e0_uypcms",
+    "a39b6844-1455-4a60-b1a4-8cf1d390a23d_ni5tp4",
+    "cb1f3394-78f3-4543-8139-9a6dea1a1fe2_rdode6",
+    "d86f1ac9-5bcc-4934-baa2-58dd1d7a7ba6_vzohih",
+    "536633384_1522536912238600_8876055921681244459_n_ullvff",
+    "539898235_808577288170642_7455580805696015718_n_mszjkz"
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Ensemble 2 pièces Zahra",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2000,
+   "oldPrice": 3800,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "956f07d6-2dc8-442f-b139-0ca85429313a_n5d03x",
+    "photo_5881961917104985427_y_pwbq3i",
+    "photo_5881961917104985428_y_mxk6ik",
+    "photo_5881961917104985425_y_sjxrny"
+   ]
+  },
+  {
+   "id": 16,
+   "name": "Ensemble 2 pièces 3 Animaux",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2000,
+   "oldPrice": 4000,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "7a3917c6-0225-4257-a0f5-20e943ec76d5_jw0c0i",
+    "eac5d2a5-454d-4f89-95a9-c8f1414189bd_iq4g6y",
+    "540003150_1311719083681490_6341225223022705954_n_bhzwu1"
+   ]
+  },
+  {
+   "id": 17,
+   "name": "Ensemble 3 pièces Create",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2500,
+   "oldPrice": 5600,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "66100bba-0065-4b67-bbe0-09c0245220c8_gkpaae",
+    "cd5f5dfd-2b03-421f-8242-b0a567efba49_uubhkb",
+    "021c93e2-b903-4427-a381-dc156d564a0a_ddr0jx",
+    "03770a22-3fbf-45fb-a049-58852eff285b_rakbvx"
+   ]
+  },
+  {
+   "id": 18,
+   "name": "Ensemble 2 Pièces Alphabet",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2000,
+   "oldPrice": 4400,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "1000010143_r9jkjs",
+    "1000010146_pq4dr1",
+    "14ba5e1e-ea80-40ba-b70b-da8b4a1385c1_y47clk"
+   ]
+  },
+  {
+   "id": 19,
+   "name": "Ensemble 2 pièces Let's go",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2000,
+   "oldPrice": 3800,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "ab79b2ca-50a7-41b4-9690-b1d4be3c5074_vzsrl1",
+    "d420af11-defc-4fbf-9462-65f548023f9c_uhizvm",
+    "57b5bb3d-6f31-442e-b818-b0a18a10ef7f_kodd6d",
+    "546104ef-9841-49ec-b06c-2dfd136ccbdc_i7v3xk",
+    "a1ac6a5d-cd19-4e64-b656-329f1e8e3d04_x1luvo"
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Ensemble 3 pièces Podest",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2500,
+   "oldPrice": 4200,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "download_r76aqs",
+    "photo_5881961917104985447_y_mvfbmj",
+    "photo_5881961917104985446_y_qt7vpv",
+    "d2f44159-4d5e-42a4-afdf-ee567172e59e_zqnkq3",
+    "photo_5881961917104985444_y_pakvf9"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Ensemble 4 pièces",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2500,
+   "oldPrice": 4200,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "44539d72-2ff7-45a9-94fd-bded69455823_sv5hqn",
+    "91e86d4f-e1e9-4773-8a96-f385f64cf0dd_gizbhz",
+    "c1d2242c-daf2-4910-8280-d7a31813db5f_xky42d",
+    "297f1d3a-b301-43a6-a7aa-a11a15da5501_o72rsf",
+    "fdfbb532-457d-4a29-b7a6-7f3ddf1f3313_hmckf6",
+    "cda75b1a-9765-4676-98d1-154d984ca030_g161rm"
+   ]
+  },
+  {
+   "id": 22,
+   "name": "Ensemble 3 pièces Hello friend",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2500,
+   "oldPrice": 4200,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "9315328d-7674-494c-a435-e2b46916dd7a_xoiezp",
+    "photo_5881961917104985438_y_ynm8fp",
+    "photo_5881961917104985437_y_ndnmhq",
+    "photo_5881961917104985441_y_gweguy",
+    "photo_5881961917104985436_y_kl3aqu"
+   ]
+  },
+  {
+   "id": 24,
+   "name": "Ensemble 2 pièces Papillon",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2000,
+   "oldPrice": 4400,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "photo_5881961917104985414_w_usqr5n"
+   ]
+  },
+  {
+   "id": 25,
+   "name": "Ensemble 2 pièces Dream",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2000,
+   "oldPrice": 4400,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "photo_5881961917104985407_w_wi2cbl"
+   ]
+  },
+  {
+   "id": 26,
+   "name": "Ensemble 2 pièces Ssential",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 3200,
+   "oldPrice": 5800,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "photo_5855192880597635180_w_xwhild",
+    "photo_5855192880597635105_y_1_y5t9ii",
+    "photo_5855192880597635179_w_qcafft",
+    "photo_5855192880597635178_y_1_snykj5"
+   ]
+  },
+  {
+   "id": 27,
+   "name": "Ensemble 2 pièces Lobwb",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 2000,
+   "oldPrice": 4400,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "photo_5881839102515155296_y_bxp0a8"
+   ]
+  },
+  {
+   "id": 28,
+   "name": "Ensemble 2 pièces Werda",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 3200,
+   "oldPrice": 5800,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "photo_5855192880597635221_y_kikjti",
+    "photo_5855192880597635222_w_mw9i7h",
+    "ea543f9f-d8af-4a8e-b2ec-69d0785a1527_wpppg0",
+    "photo_5855192880597635220_w_yoqd1l"
+   ]
+  },
+  {
+   "id": 29,
+   "name": "Ensemble 2 pièces Hiphop",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 3200,
+   "oldPrice": 5400,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "photo_5881961917104985417_y_y8lagr",
+    "7813cf33-89ff-49a9-8f06-a0e52aaa1b8b_mvq0jk",
+    "photo_5861811721553514975_y_kn8tll",
+    "photo_5861811721553514973_y_qjs5d1",
+    "photo_5864112621433328150_y_jfn30n"
+   ]
+  },
+  {
+   "id": 30,
+   "name": "Ensemble 2 pièces Lee rose",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 3200,
+   "oldPrice": 5800,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "photo_5861534408400114071_y_on4csa",
+    "photo_5861860821619642701_y_obceri",
+    "photo_5861534408400114066_y_ilr6fv",
+    "photo_5861534408400114061_y_qnmwej"
+   ]
+  },
+  {
+   "id": 31,
+   "name": "Ensemble 2 pièces Marine label",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 3200,
+   "oldPrice": 5800,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "photo_5861534408400114094_w_u7wilj",
+    "ChatGPT_Image_14_sept._2026_19_22_53_njfyyl",
+    "photo_5861534408400114095_y_p1elbv"
+   ]
+  },
+  {
+   "id": 32,
+   "name": "Ensemble 2 pièces Designtr",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 3200,
+   "oldPrice": 5800,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "photo_5855192880597635186_y_ha7urv",
+    "photo_5855192880597635185_y_kf6rqr",
+    "photo_5861534408400114114_y_nyxixq",
+    "photo_5855192880597635187_y_vodjmc"
+   ]
+  },
+  {
+   "id": 33,
+   "name": "Ensemble 2 pièces 2Bond",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 3200,
+   "oldPrice": 5400,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "ChatGPT_Image_14_sept._2026_18_48_52_cyk5mh",
+    "photo_5852941080783949476_w_dovmxg",
+    "photo_5852941080783949477_y_tup2zk"
+   ]
+  },
+  {
+   "id": 34,
+   "name": "Ensemble 2 pièces Sta",
+   "description": "",
+   "purchasePrice": 0,
+   "sellingPrice": 3200,
+   "oldPrice": 5800,
+   "isVisible": true,
+   "createdAt": "2026-09-15T20:03:19.591656Z",
+   "images": [
+    "ChatGPT_Image_14_sept._2026_21_24_12_cxd6mv",
+    "56da775e-b315-4a3e-9fe9-b446ddd02235_v4qjwm",
+    "ChatGPT_Image_14_sept._2026_21_45_44_nildxj"
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "productId": 11,
+   "color": "Mauve",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 12,
+   "color": "Noir",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 12,
+   "color": "Noir",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 12,
+   "color": "Noir",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 12,
+   "color": "Vert",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 12,
+   "color": "Vert",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 12,
+   "color": "Vert",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 12,
+   "color": "Vert",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 12,
+   "color": "Vert",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 12,
+   "color": "Noir",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 12,
+   "color": "Noir",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 15,
+   "color": "Marron",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 15,
+   "color": "Marron",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 15,
+   "color": "Marron",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 15,
+   "color": "Marron",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 15,
+   "color": "Marron",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 20,
+   "color": "Marron",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 20,
+   "color": "Marron",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 20,
+   "color": "Vert",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 20,
+   "color": "Marron",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 20,
+   "color": "Marron",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 20,
+   "color": "Vert",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 20,
+   "color": "Vert",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 22,
+   "color": "Bleu",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 22,
+   "color": "Bleu",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 22,
+   "color": "Bleu",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 22,
+   "color": "Bleu",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 22,
+   "color": "Bleu",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 21,
+   "color": "Beige",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 21,
+   "color": "Beige",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 21,
+   "color": "Beige",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 21,
+   "color": "Beige",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 21,
+   "color": "Beige",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 11,
+   "color": "Mauve",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 11,
+   "color": "Mauve",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 11,
+   "color": "Mauve",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 11,
+   "color": "Mauve",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 31,
+   "color": "Marron",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 31,
+   "color": "Marron",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 31,
+   "color": "Marron",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 31,
+   "color": "Marron",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 31,
+   "color": "Marron",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 26,
+   "color": "Rose",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 34,
+   "color": "Rose",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 32,
+   "color": "Beige",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 28,
+   "color": "Bleu",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 28,
+   "color": "Rose",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 28,
+   "color": "Beige",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Marron",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 29,
+   "color": "Beige",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 29,
+   "color": "Vert",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 29,
+   "color": "Noir",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 32,
+   "color": "Rose",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 13,
+   "color": "Rose",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 13,
+   "color": "Rose",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 13,
+   "color": "Rose",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 13,
+   "color": "Rose",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 13,
+   "color": "Rose",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 13,
+   "color": "Mauve",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 13,
+   "color": "Mauve",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 13,
+   "color": "Mauve",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 13,
+   "color": "Mauve",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 13,
+   "color": "Mauve",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 14,
+   "color": "Beige",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 14,
+   "color": "Beige",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 14,
+   "color": "Beige",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 14,
+   "color": "Beige",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 14,
+   "color": "Beige",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 14,
+   "color": "Bleu",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 14,
+   "color": "Bleu",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 14,
+   "color": "Bleu",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 14,
+   "color": "Bleu",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 14,
+   "color": "Bleu",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 16,
+   "color": "Blanc",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 16,
+   "color": "Blanc",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 16,
+   "color": "Blanc",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 16,
+   "color": "Blanc",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 16,
+   "color": "Blanc",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 17,
+   "color": "Vert",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 17,
+   "color": "Vert",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 17,
+   "color": "Vert",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 17,
+   "color": "Vert",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 17,
+   "color": "Vert",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 18,
+   "color": "Marron",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 18,
+   "color": "Marron",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 18,
+   "color": "Marron",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 18,
+   "color": "Marron",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 18,
+   "color": "Marron",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 19,
+   "color": "Marron",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 19,
+   "color": "Marron",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 19,
+   "color": "Marron",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 19,
+   "color": "Marron",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 19,
+   "color": "Marron",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 22,
+   "color": "Gris",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 22,
+   "color": "Gris",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 22,
+   "color": "Gris",
+   "size": [
+    3,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 22,
+   "color": "Gris",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 22,
+   "color": "Gris",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Noir",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Noir",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Noir",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Noir",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Noir",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Vert",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Vert",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Vert",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Vert",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Vert",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Moutarde",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Moutarde",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Moutarde",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Moutarde",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 24,
+   "color": "Moutarde",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 25,
+   "color": "Noir",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 25,
+   "color": "Noir",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 25,
+   "color": "Noir",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 25,
+   "color": "Noir",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 25,
+   "color": "Noir",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 25,
+   "color": "Vert",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 25,
+   "color": "Vert",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 25,
+   "color": "Vert",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 25,
+   "color": "Vert",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 25,
+   "color": "Vert",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 26,
+   "color": "Rose",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 26,
+   "color": "Rose",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 26,
+   "color": "Rose",
+   "size": [
+    9,
+    "years"
+   ],
+   "stock": 2
+  },
+  {
+   "productId": 26,
+   "color": "Rose",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 26,
+   "color": "Moutarde",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 26,
+   "color": "Moutarde",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 26,
+   "color": "Moutarde",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 26,
+   "color": "Moutarde",
+   "size": [
+    9,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 26,
+   "color": "Moutarde",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 27,
+   "color": "Noir",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 27,
+   "color": "Vert",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 27,
+   "color": "Noir",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 27,
+   "color": "Noir",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 27,
+   "color": "Noir",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 27,
+   "color": "Noir",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 27,
+   "color": "Vert",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 27,
+   "color": "Vert",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 27,
+   "color": "Vert",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 27,
+   "color": "Vert",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 28,
+   "color": "Bleu",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 28,
+   "color": "Bleu",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 28,
+   "color": "Bleu",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 28,
+   "color": "Bleu",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 28,
+   "color": "Rose",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 28,
+   "color": "Rose",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 28,
+   "color": "Rose",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 28,
+   "color": "Rose",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 28,
+   "color": "Beige",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 28,
+   "color": "Beige",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 28,
+   "color": "Beige",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 28,
+   "color": "Beige",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Marron",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Marron",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 29,
+   "color": "Marron",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 29,
+   "color": "Marron",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 29,
+   "color": "Beige",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Beige",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 29,
+   "color": "Beige",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 29,
+   "color": "Beige",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Vert",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Vert",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Vert",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 29,
+   "color": "Vert",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Noir",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Noir",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Noir",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 29,
+   "color": "Noir",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 33,
+   "color": "Moutarde",
+   "size": [
+    5,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 33,
+   "color": "Moutarde",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 33,
+   "color": "Moutarde",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 33,
+   "color": "Moutarde",
+   "size": [
+    9,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 33,
+   "color": "Moutarde",
+   "size": [
+    11,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 34,
+   "color": "Rose",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 34,
+   "color": "Rose",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 34,
+   "color": "Rose",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 34,
+   "color": "Rose",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Beige",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Vert",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 30,
+   "color": "Vert",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Vert",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Vert",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Vert",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Beige",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Beige",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Beige",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Beige",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Moutarde",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Moutarde",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Moutarde",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Moutarde",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Moutarde",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 30,
+   "color": "Noir",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 30,
+   "color": "Noir",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 30,
+   "color": "Noir",
+   "size": [
+    8,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 30,
+   "color": "Noir",
+   "size": [
+    10,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 30,
+   "color": "Noir",
+   "size": [
+    4,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 32,
+   "color": "Beige",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 32,
+   "color": "Beige",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 32,
+   "color": "Beige",
+   "size": [
+    9,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 32,
+   "color": "Beige",
+   "size": [
+    11,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 32,
+   "color": "Rose",
+   "size": [
+    6,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 32,
+   "color": "Rose",
+   "size": [
+    7,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 32,
+   "color": "Rose",
+   "size": [
+    9,
+    "years"
+   ],
+   "stock": 1
+  },
+  {
+   "productId": 32,
+   "color": "Rose",
+   "size": [
+    11,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 20,
+   "color": "Marron",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 20,
+   "color": "Vert",
+   "size": [
+    1,
+    "years"
+   ],
+   "stock": 0
+  },
+  {
+   "productId": 20,
+   "color": "Vert",
+   "size": [
+    2,
+    "years"
+   ],
+   "stock": 0
+  }
+ ]
+}

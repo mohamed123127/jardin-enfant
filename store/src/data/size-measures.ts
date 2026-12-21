@@ -1,0 +1,23 @@
+/** Indicative body measurements in cm, by age. Not stored in the backend. */
+export const MEASURES: Record<string, { height: number; chest: number; waist: number }> = {
+  "3-months": { height: 62, chest: 41, waist: 41 },
+  "6-months": { height: 68, chest: 43, waist: 42 },
+  "9-months": { height: 74, chest: 45, waist: 44 },
+  "12-months": { height: 80, chest: 47, waist: 46 },
+  "18-months": { height: 86, chest: 48, waist: 47 },
+  "24-months": { height: 90, chest: 50, waist: 48 },
+  "1-years": { height: 80, chest: 47, waist: 46 },
+  "2-years": { height: 90, chest: 50, waist: 48 },
+  "3-years": { height: 98, chest: 52, waist: 49 },
+  "4-years": { height: 104, chest: 54, waist: 50 },
+  "5-years": { height: 110, chest: 56, waist: 51 },
+  "6-years": { height: 116, chest: 58, waist: 52 },
+  "7-years": { height: 122, chest: 61, waist: 54 },
+  "8-years": { height: 128, chest: 64, waist: 56 },
+  "9-years": { height: 134, chest: 67, waist: 58 },
+  "10-years": { height: 140, chest: 70, waist: 60 },
+  "11-years": { height: 146, chest: 73, waist: 62 },
+  "12-years": { height: 152, chest: 76, waist: 64 },
+  "13-years": { height: 158, chest: 80, waist: 66 },
+  "14-years": { height: 164, chest: 83, waist: 68 },
+};

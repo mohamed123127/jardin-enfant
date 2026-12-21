@@ -1,0 +1,35 @@
+import { formatPriceSpaced as da } from "@/lib/format";
+
+export const order = {
+  orderEyebrow: "تم استلام طلبك",
+  orderTitle: "شكرًا لك، تم تسجيل طلبك!",
+  orderNumber: (id: number) => `الطلب رقم ${id}`,
+  orderLead: "سنتصل بك لتأكيده قبل الشحن. تدفع نقدًا عند استلام طردك.",
+  orderStatus: {
+    pending: "في انتظار التأكيد",
+    confirmed: "تم التأكيد",
+    shipped: "تم الشحن",
+    delivered: "تم التسليم",
+    cancelled: "ملغى",
+    returned: "مُرجَع",
+  },
+  trackingTitle: "رقم التتبع",
+  trackingCopy: "نسخ",
+  trackingCopied: "تم النسخ",
+  trackingPreparing: "طردك قيد التحضير. سيظهر رقم التتبع هنا بمجرد جاهزيته: عد إلى هذه الصفحة بعد قليل.",
+  timelineTitle: "تتبع الطرد",
+  timelineEmpty: "سيظهر التتبع بمجرد أن تستلم شركة التوصيل طردك.",
+  orderItems: "منتجاتك",
+  orderTotal: "المبلغ المطلوب عند الاستلام",
+  deliveryDetails: "التوصيل",
+  recipient: "المستلم",
+  deliveryTo: "التوصيل إلى",
+  deskPickup: (name: string | null) => (name ? `الاستلام من نقطة الاستلام: ${name}` : "الاستلام من نقطة الاستلام"),
+  orderCouponTitle: "هديتك القادمة",
+  orderCouponBody: (x: number) =>
+    `رمز قسيمتك بقيمة ${da(x)} دج موجود على بطاقة داخل طردك. يصبح صالحًا بعد تسليم الطلب، لمدة سنة.`,
+  orderCouponNote: "كلما زاد عدد القطع غير المخفّضة التي تختارها، زادت قيمة قسيمتك.",
+  orderLoadError: "تعذر تحميل طلبك حاليًا. أعد تحميل الصفحة بعد لحظة.",
+  joinTelegram: "انضم إلى قناتنا على تيليجرام",
+  joinTelegramSub: "جديد جاردان دونفون وعروضه.",
+};
