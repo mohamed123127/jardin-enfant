@@ -29,4 +29,4 @@ export const SOCIAL_LINKS = [
 ] as const;
 
 /** Floating contact button (bottom-right). */
-export const WHATSAPP_URL = "https://wa.me/213775248815";
+export const WHATSAPP_URL = "https://wa.me/213797423898";
