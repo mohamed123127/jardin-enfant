@@ -297,6 +297,12 @@ export interface NotifyEvent {
   failed: number;
 }
 
+export interface NotifySubscriber {
+  id: number;
+  email: string;
+  createdAt: string;
+}
+
 export interface NotifySignup {
   id: number;
   eventId: number;

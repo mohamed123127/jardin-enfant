@@ -49,10 +49,8 @@ describe('Notifications (e2e)', () => {
   });
 
   it('signs an email up to the active event once', async () => {
-    await http().get('/notifications/open').expect(200, { open: false });
-    await http().post('/notifications/subscribe').send({ email: 'a@b.com' }).expect(409);
-    await http().post('/notifications/events').send(event).expect(201);
     await http().get('/notifications/open').expect(200, { open: true });
+    await http().post('/notifications/events').send(event).expect(201);
     await http().post('/notifications/subscribe').send({ email: ' A@B.com ' }).expect(200);
     await http().post('/notifications/subscribe').send({ email: 'a@b.com' }).expect(200);
     await http().post('/notifications/subscribe').send({ email: 'nope' }).expect(400);
@@ -61,6 +59,20 @@ describe('Notifications (e2e)', () => {
     expect(signups.data[0]).toMatchObject({ email: 'a@b.com', status: 'pending' });
     const [row] = (await http().get('/notifications/events').expect(200)).body;
     expect(row).toMatchObject({ signups: 1, pending: 1, sent: 0 });
+  });
+
+  it('keeps every email, even with no open event, and adds them to the next event', async () => {
+    await http().post('/notifications/subscribe').send({ email: 'early@b.com' }).expect(200);
+    await http().post('/notifications/subscribe').send({ email: 'EARLY@b.com' }).expect(200);
+    const subscribers = (await http().get('/notifications/subscribers').expect(200)).body;
+    expect(subscribers.meta.total).toBe(1);
+    expect(subscribers.data[0].email).toBe('early@b.com');
+    await http().post('/notifications/events').send(event).expect(201);
+    const signups = (await http().get('/notifications/events/1/signups').expect(200)).body;
+    expect(signups.data.map((s: { email: string }) => s.email)).toEqual(['early@b.com']);
+    await http().delete(`/notifications/subscribers/${subscribers.data[0].id}`).expect(204);
+    await http().delete(`/notifications/subscribers/${subscribers.data[0].id}`).expect(404);
+    expect((await http().get('/notifications/events/1/signups').expect(200)).body.meta.total).toBe(0);
   });
 
   it('sends on the date, once, to everyone', async () => {
@@ -79,8 +91,10 @@ describe('Notifications (e2e)', () => {
     const [row] = (await http().get('/notifications/events').expect(200)).body;
     expect(row).toMatchObject({ sent: 2, pending: 0 });
     expect(row.sentAt).not.toBeNull();
-    // A sent event takes no more signups.
-    await http().post('/notifications/subscribe').send({ email: 'late@b.com' }).expect(409);
+    // A sent event takes no more signups, but the email is still kept.
+    await http().post('/notifications/subscribe').send({ email: 'late@b.com' }).expect(200);
+    expect((await http().get('/notifications/events/1/signups').expect(200)).body.meta.total).toBe(2);
+    expect((await http().get('/notifications/subscribers').expect(200)).body.meta.total).toBe(3);
   });
 
   it('tries a failing email again and marks it failed after three rounds, then retries on request', async () => {

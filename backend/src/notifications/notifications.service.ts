@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { toPage, toSkipTake } from '../common/pagination.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -31,7 +31,9 @@ export class NotificationsService {
   async createEvent(dto: CreateEventDto) {
     return this.prisma.$transaction(async (tx) => {
       if (dto.active) await tx.notifyEvent.updateMany({ data: { active: false } });
-      return tx.notifyEvent.create({ data: dto });
+      const event = await tx.notifyEvent.create({ data: dto });
+      await this.addSubscribers(tx, event.id);
+      return event;
     });
   }
 
@@ -43,7 +45,9 @@ export class NotificationsService {
       }
       // A new send date for an event that already went out sends the people who signed up since.
       const reopen = dto.sendAt ? { sentAt: null } : {};
-      return tx.notifyEvent.update({ where: { id }, data: { ...dto, ...reopen } });
+      const event = await tx.notifyEvent.update({ where: { id }, data: { ...dto, ...reopen } });
+      if (dto.active || dto.sendAt) await this.addSubscribers(tx, id);
+      return event;
     });
   }
 
@@ -88,23 +92,62 @@ export class NotificationsService {
     }
   }
 
-  /** Whether the coming-soon page can ask for an email. */
+  /** The coming-soon page always asks for an email: they are kept even when no event is open. */
   async isOpen() {
-    return { open: (await this.activeEvent()) != null };
+    return { open: true };
   }
 
   /**
-   * Signs the email up to the active event. The same email twice is accepted
-   * and kept once, so the answer never tells who is already on the list.
+   * Keeps the email for good, and signs it up to the active event if there is
+   * one. The same email twice is accepted and kept once, so the answer never
+   * tells who is already on the list.
    */
   async subscribe({ email }: SubscribeDto) {
+    await this.prisma.notifySubscriber.createMany({ data: [{ email }], skipDuplicates: true });
     const event = await this.activeEvent();
-    if (!event) throw new ConflictException('No event takes signups right now');
-    await this.prisma.notifySignup.createMany({
-      data: [{ eventId: event.id, email }],
+    if (event) {
+      await this.prisma.notifySignup.createMany({
+        data: [{ eventId: event.id, email }],
+        skipDuplicates: true,
+      });
+    }
+    return { ok: true };
+  }
+
+  async findSubscribers(query: SignupListQuery) {
+    const [total, rows] = await this.prisma.$transaction([
+      this.prisma.notifySubscriber.count(),
+      this.prisma.notifySubscriber.findMany({
+        ...toSkipTake(query),
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      }),
+    ]);
+    return toPage(rows, total, query);
+  }
+
+  async removeSubscriber(id: number) {
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const subscriber = await tx.notifySubscriber.delete({ where: { id } });
+        // Emails still waiting to be sent are cancelled with it.
+        await tx.notifySignup.deleteMany({ where: { email: subscriber.email, status: 'pending' } });
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new NotFoundException(`Subscriber ${id} not found`);
+      }
+      throw error;
+    }
+  }
+
+  /** Everyone who ever left an email is waiting for the event. */
+  private async addSubscribers(tx: Prisma.TransactionClient, eventId: number) {
+    const subscribers = await tx.notifySubscriber.findMany({ select: { email: true } });
+    if (subscribers.length === 0) return;
+    await tx.notifySignup.createMany({
+      data: subscribers.map(({ email }) => ({ eventId, email })),
       skipDuplicates: true,
     });
-    return { ok: true };
   }
 
   private activeEvent() {

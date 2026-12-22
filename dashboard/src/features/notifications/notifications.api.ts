@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/api-client';
-import type { NotifyEvent, NotifyEventType, NotifySignup, Page } from '@/lib/types';
+import type { NotifyEvent, NotifyEventType, NotifySignup, NotifySubscriber, Page } from '@/lib/types';
 
 export interface EventInput {
   type: NotifyEventType;
@@ -24,6 +24,11 @@ export const notificationsApi = {
     (await apiClient.post<{ retried: number }>(`/notifications/events/${id}/retry`)).data,
   signups: async (id: number, params: { page: number; pageSize: number }) =>
     (await apiClient.get<Page<NotifySignup>>(`/notifications/events/${id}/signups`, { params })).data,
+  subscribers: async (params: { page: number; pageSize: number }) =>
+    (await apiClient.get<Page<NotifySubscriber>>('/notifications/subscribers', { params })).data,
+  removeSubscriber: async (id: number) => {
+    await apiClient.delete(`/notifications/subscribers/${id}`);
+  },
   removeSignup: async (id: number) => {
     await apiClient.delete(`/notifications/signups/${id}`);
   },

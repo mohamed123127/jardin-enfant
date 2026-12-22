@@ -62,7 +62,7 @@ export async function createTestApp({ realAuth = false } = {}) {
 /** Empties every table and restarts the ids, so each test starts clean. */
 export async function resetDatabase(prisma: PrismaService) {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "notify_events", "coupons", "order_items", "orders", "transactions", "admins", "images", "variants", "products", "sizes", "colors" RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE "notify_events", "notify_subscribers", "coupons", "order_items", "orders", "transactions", "admins", "images", "variants", "products", "sizes", "colors" RESTART IDENTITY CASCADE',
   );
   // The settings row stays (the migration made it). Coupon earning goes back to off.
   await prisma.setting.update({ where: { id: 1 }, data: { couponsEarning: false } });

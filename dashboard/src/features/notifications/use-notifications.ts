@@ -14,6 +14,13 @@ export const useNotifySignups = (eventId: number | null, page: number) =>
     placeholderData: keepPreviousData,
   });
 
+export const useNotifySubscribers = (page: number) =>
+  useQuery({
+    queryKey: [KEY, 'subscribers', page],
+    queryFn: () => notificationsApi.subscribers({ page, pageSize: 15 }),
+    placeholderData: keepPreviousData,
+  });
+
 function useNotifyMutation<TVars, TResult>(fn: (vars: TVars) => Promise<TResult>) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -30,3 +37,4 @@ export const useUpdateEvent = () =>
 export const useDeleteEvent = () => useNotifyMutation((id: number) => notificationsApi.remove(id));
 export const useRetryEvent = () => useNotifyMutation((id: number) => notificationsApi.retry(id));
 export const useDeleteSignup = () => useNotifyMutation((id: number) => notificationsApi.removeSignup(id));
+export const useDeleteSubscriber = () => useNotifyMutation((id: number) => notificationsApi.removeSubscriber(id));

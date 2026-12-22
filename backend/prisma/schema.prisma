@@ -362,6 +362,16 @@ model NotifyEvent {
   @@map("notify_events")
 }
 
+/// Every email left on the coming-soon page. Kept even when no event is open,
+/// and added to each new event, so nobody is lost.
+model NotifySubscriber {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  @@map("notify_subscribers")
+}
+
 model NotifySignup {
   id        Int                @id @default(autoincrement())
   eventId   Int

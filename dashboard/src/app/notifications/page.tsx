@@ -10,8 +10,10 @@ import { EventModal, TYPE_LABELS } from '@/features/notifications/event-modal';
 import {
   useDeleteEvent,
   useDeleteSignup,
+  useDeleteSubscriber,
   useNotifyEvents,
   useNotifySignups,
+  useNotifySubscribers,
   useRetryEvent,
   useUpdateEvent,
 } from '@/features/notifications/use-notifications';
@@ -39,13 +41,15 @@ export default function NotificationsPage() {
   const remove = useDeleteEvent();
   const retry = useRetryEvent();
   const removeSignup = useDeleteSignup();
+  const removeSubscriber = useDeleteSubscriber();
+  const [subPage, setSubPage] = useState(1);
+  const subscribers = useNotifySubscribers(subPage);
   const [modal, setModal] = useState<{ event?: NotifyEvent } | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const signups = useNotifySignups(selectedId, page);
   const list = events.data ?? [];
   const selected = list.find((e) => e.id === selectedId) ?? null;
-  const totalSignups = list.reduce((sum, e) => sum + e.signups, 0);
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -61,7 +65,7 @@ export default function NotificationsPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Notifications</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Visitors leave their email on the coming-soon page. On the send date each one gets your message. {totalSignups} emails collected in total.
+            Visitors leave their email on the coming-soon page. On the send date each one gets your message. Every email is kept, even when no event is open, and added to each new event. {subscribers.data?.meta.total ?? 0} emails saved.
           </p>
         </div>
         <button onClick={() => setModal({})} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1757DD] hover:bg-[#1348BE] text-white text-xs font-bold shadow-sm self-start cursor-pointer">
@@ -158,6 +162,39 @@ export default function NotificationsPage() {
           )}
         </div>
       )}
+
+      <div className="bg-white rounded-2xl border border-[#E5E9EA] shadow-sm overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#E5E9EA]">
+          <h2 className="text-sm font-bold text-slate-900">All saved emails ({subscribers.data?.meta.total ?? 0})</h2>
+        </div>
+        {!subscribers.data || subscribers.data.data.length === 0 ? (
+          <p className="py-10 text-center text-xs text-slate-400">{subscribers.isLoading ? 'Loading…' : 'No email saved yet.'}</p>
+        ) : (
+          <>
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
+                <tr>{['Email', 'Saved on', ''].map((h) => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}</tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {subscribers.data.data.map((s) => (
+                  <tr key={s.id} className="hover:bg-slate-50/60">
+                    <td className="px-4 py-3 font-semibold text-slate-900">{s.email}</td>
+                    <td className="px-4 py-3 text-slate-500">{formatDateTime(s.createdAt)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end">
+                        <button
+                          onClick={() => confirm(`Remove ${s.email}? Its waiting emails are cancelled.`) && run(() => removeSubscriber.mutateAsync(s.id))}
+                          title="Remove" className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <Pager meta={subscribers.data.meta} noun="emails" onPageChange={setSubPage} />
+          </>
+        )}
+      </div>
 
       {modal && <EventModal key={modal.event?.id ?? 'new'} event={modal.event} onClose={() => setModal(null)} />}
     </div>

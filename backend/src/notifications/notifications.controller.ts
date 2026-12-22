@@ -71,6 +71,17 @@ export class NotificationsController {
     return this.notifications.findSignups(id, query);
   }
 
+  @Get('subscribers')
+  findSubscribers(@Query({ schema: signupListQuerySchema }) query: SignupListQuery) {
+    return this.notifications.findSubscribers(query);
+  }
+
+  @Delete('subscribers/:id')
+  @HttpCode(204)
+  removeSubscriber(@Param('id', { schema: idSchema }) id: number) {
+    return this.notifications.removeSubscriber(id);
+  }
+
   @Delete('signups/:id')
   @HttpCode(204)
   removeSignup(@Param('id', { schema: idSchema }) id: number) {
