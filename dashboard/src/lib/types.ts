@@ -309,6 +309,8 @@ export interface NotifyEvent {
 export interface NotifySubscriber {
   id: number;
   email: string;
+  isSubscribed: boolean;
+  unsubscribedAt: string | null;
   createdAt: string;
 }
 

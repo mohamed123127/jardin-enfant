@@ -391,6 +391,10 @@ model NotifyEvent {
 model NotifySubscriber {
   id        Int      @id @default(autoincrement())
   email     String   @unique
+  /// Secret in the unsubscribe link of every email. Never the email itself.
+  unsubscribeToken String   @unique @default(dbgenerated("replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')"))
+  isSubscribed     Boolean  @default(true)
+  unsubscribedAt   DateTime?
   createdAt DateTime @default(now())
 
   @@map("notify_subscribers")

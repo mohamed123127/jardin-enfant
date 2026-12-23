@@ -3,6 +3,8 @@ export interface CustomerEmail {
   subject: string;
   title: string;
   message: string;
+  /** The page where the customer stops the emails. Different for each customer. */
+  unsubscribeUrl: string;
 }
 
 /** Sends a message to a customer who asked to be told. EmailJS in production, a fake in tests. */

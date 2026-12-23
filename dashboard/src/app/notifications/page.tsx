@@ -173,13 +173,18 @@ export default function NotificationsPage() {
           <>
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
-                <tr>{['Email', 'Saved on', ''].map((h) => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}</tr>
+                <tr>{['Email', 'Saved on', 'Emails', ''].map((h) => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {subscribers.data.data.map((s) => (
                   <tr key={s.id} className="hover:bg-slate-50/60">
                     <td className="px-4 py-3 font-semibold text-slate-900">{s.email}</td>
                     <td className="px-4 py-3 text-slate-500">{formatDateTime(s.createdAt)}</td>
+                    <td className="px-4 py-3">
+                      {s.isSubscribed
+                        ? <Pill tone="bg-emerald-50 text-emerald-700">Subscribed</Pill>
+                        : <Pill tone="bg-slate-100 text-slate-600">Unsubscribed{s.unsubscribedAt ? ` · ${formatDateTime(s.unsubscribedAt)}` : ''}</Pill>}
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end">
                         <button

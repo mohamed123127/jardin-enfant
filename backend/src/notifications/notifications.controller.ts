@@ -7,10 +7,12 @@ import {
   createEventSchema,
   signupListQuerySchema,
   subscribeSchema,
+  unsubscribeSchema,
   updateEventSchema,
   type CreateEventDto,
   type SignupListQuery,
   type SubscribeDto,
+  type UnsubscribeDto,
   type UpdateEventDto,
 } from './notifications.schema.js';
 import { NotificationsService } from './notifications.service.js';
@@ -31,6 +33,14 @@ export class NotificationsController {
   @HttpCode(200)
   subscribe(@Body({ schema: subscribeSchema }) dto: SubscribeDto) {
     return this.notifications.subscribe(dto);
+  }
+
+  @Public()
+  @Throttle(LIMITS.subscribe)
+  @Post('unsubscribe')
+  @HttpCode(200)
+  unsubscribe(@Body({ schema: unsubscribeSchema }) dto: UnsubscribeDto) {
+    return this.notifications.unsubscribe(dto);
   }
 
   @Get('events')

@@ -75,6 +75,36 @@ describe('Notifications (e2e)', () => {
     expect((await http().get('/notifications/events/1/signups').expect(200)).body.meta.total).toBe(0);
   });
 
+  it('puts a personal unsubscribe link in every email and stops the emails when it is used', async () => {
+    await http().post('/notifications/events').send(event).expect(201);
+    await http().post('/notifications/subscribe').send({ email: 'a@b.com' }).expect(200);
+    await http().post('/notifications/subscribe').send({ email: 'c@d.com' }).expect(200);
+    const rows = await prisma.notifySubscriber.findMany({ orderBy: { id: 'asc' } });
+    // The token is random, not the email, and never shown in the dashboard list.
+    expect(rows[0]!.unsubscribeToken).toHaveLength(64);
+    expect(rows[0]!.unsubscribeToken).not.toContain('a@b.com');
+    const listed = (await http().get('/notifications/subscribers').expect(200)).body;
+    expect(JSON.stringify(listed)).not.toContain(rows[0]!.unsubscribeToken);
+    expect(listed.data[0]).toMatchObject({ isSubscribed: true });
+
+    await http().post('/notifications/unsubscribe').send({ token: 'x'.repeat(64) }).expect(404);
+    await http().post('/notifications/unsubscribe').send({ token: 'short' }).expect(400);
+    await http().post('/notifications/unsubscribe').set('X-Test-Anonymous', '1').send({ token: rows[0]!.unsubscribeToken }).expect(200);
+    // Twice is fine.
+    await http().post('/notifications/unsubscribe').send({ token: rows[0]!.unsubscribeToken }).expect(200);
+
+    await http().patch('/notifications/events/1').send({ sendAt: past }).expect(200);
+    await sender.sendDue();
+    expect(mailer.sent.map((m) => m.to)).toEqual(['c@d.com']);
+    expect(mailer.sent[0]!.unsubscribeUrl).toMatch(new RegExp(`/unsubscribe\\?token=${rows[1]!.unsubscribeToken}$`));
+
+    // A new event skips the one who left, and signing up again brings them back.
+    await http().post('/notifications/events').send({ ...event, title: 'Second' }).expect(201);
+    expect((await http().get('/notifications/events/2/signups').expect(200)).body.meta.total).toBe(1);
+    await http().post('/notifications/subscribe').send({ email: 'a@b.com' }).expect(200);
+    expect((await prisma.notifySubscriber.findUniqueOrThrow({ where: { id: rows[0]!.id } })).isSubscribed).toBe(true);
+  });
+
   it('sends on the date, once, to everyone', async () => {
     await http().post('/notifications/events').send(event).expect(201);
     await http().post('/notifications/subscribe').send({ email: 'a@b.com' }).expect(200);

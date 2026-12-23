@@ -27,9 +27,12 @@ export const subscribeSchema = z.strictObject({
     .pipe(z.email()),
 });
 
+export const unsubscribeSchema = z.strictObject({ token: z.string().trim().min(20).max(100) });
+
 export const signupListQuerySchema = paginationQuerySchema;
 
 export type CreateEventDto = z.infer<typeof createEventSchema>;
 export type UpdateEventDto = z.infer<typeof updateEventSchema>;
 export type SubscribeDto = z.infer<typeof subscribeSchema>;
+export type UnsubscribeDto = z.infer<typeof unsubscribeSchema>;
 export type SignupListQuery = z.infer<typeof signupListQuerySchema>;

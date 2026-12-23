@@ -60,9 +60,25 @@ export class NotificationSenderService implements OnApplicationBootstrap, OnModu
           orderBy: { id: 'asc' },
           take: BATCH,
         });
+        const subscribers = new Map(
+          (
+            await this.prisma.notifySubscriber.findMany({
+              where: { email: { in: waiting.map((s) => s.email) } },
+            })
+          ).map((s) => [s.email, s]),
+        );
         for (const signup of waiting) {
           try {
+            // Every email carries its own unsubscribe link. Someone who left is skipped.
+            const subscriber =
+              subscribers.get(signup.email) ??
+              (await this.prisma.notifySubscriber.create({ data: { email: signup.email } }));
+            if (!subscriber.isSubscribed) {
+              await this.prisma.notifySignup.delete({ where: { id: signup.id } });
+              continue;
+            }
             await this.mailer.send({
+              unsubscribeUrl: `${(process.env.STORE_URL ?? '').replace(/\/$/, '')}/unsubscribe?token=${subscriber.unsubscribeToken}`,
               to: signup.email,
               subject: event.subject,
               title: event.title,

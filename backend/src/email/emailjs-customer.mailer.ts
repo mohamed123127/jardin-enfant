@@ -11,7 +11,7 @@ const EMAILJS_URL = 'https://api.emailjs.com/api/v1.0/email/send';
  */
 @Injectable()
 export class EmailJsCustomerMailer extends CustomerMailer {
-  async send({ to, subject, title, message }: CustomerEmail) {
+  async send({ to, subject, title, message, unsubscribeUrl }: CustomerEmail) {
     const env = process.env;
     const serviceId = env.EMAILJS_NOTIFY_SERVICE_ID || env.EMAILJS_SERVICE_ID;
     const templateId = env.EMAILJS_NOTIFY_TEMPLATE_ID;
@@ -37,6 +37,7 @@ export class EmailJsCustomerMailer extends CustomerMailer {
           title,
           message,
           store_url: env.STORE_URL ?? '',
+          unsubscribe_url: unsubscribeUrl,
         },
       }),
       signal: AbortSignal.timeout(10_000),

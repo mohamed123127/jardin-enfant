@@ -6,6 +6,7 @@ import type {
   CreateEventDto,
   SignupListQuery,
   SubscribeDto,
+  UnsubscribeDto,
   UpdateEventDto,
 } from './notifications.schema.js';
 
@@ -103,7 +104,12 @@ export class NotificationsService {
    * tells who is already on the list.
    */
   async subscribe({ email }: SubscribeDto) {
-    await this.prisma.notifySubscriber.createMany({ data: [{ email }], skipDuplicates: true });
+    // Someone who had left and signs up again wants the emails again.
+    await this.prisma.notifySubscriber.upsert({
+      where: { email },
+      create: { email },
+      update: { isSubscribed: true, unsubscribedAt: null },
+    });
     const event = await this.activeEvent();
     if (event) {
       await this.prisma.notifySignup.createMany({
@@ -114,12 +120,39 @@ export class NotificationsService {
     return { ok: true };
   }
 
+  /**
+   * The link in every email. The token is secret and tied to one email, so
+   * knowing it is the proof. Saying it twice is fine. The emails still
+   * waiting for this address are cancelled.
+   */
+  async unsubscribe({ token }: UnsubscribeDto) {
+    const subscriber = await this.prisma.notifySubscriber.findUnique({
+      where: { unsubscribeToken: token },
+    });
+    if (!subscriber) throw new NotFoundException('This link is not valid');
+    await this.prisma.$transaction([
+      this.prisma.notifySubscriber.update({
+        where: { id: subscriber.id },
+        data: {
+          isSubscribed: false,
+          unsubscribedAt: subscriber.unsubscribedAt ?? new Date(),
+        },
+      }),
+      this.prisma.notifySignup.deleteMany({
+        where: { email: subscriber.email, status: 'pending' },
+      }),
+    ]);
+    return { ok: true };
+  }
+
   async findSubscribers(query: SignupListQuery) {
     const [total, rows] = await this.prisma.$transaction([
       this.prisma.notifySubscriber.count(),
       this.prisma.notifySubscriber.findMany({
         ...toSkipTake(query),
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        // The unsubscribe token is a secret of the email link, never listed.
+        select: { id: true, email: true, isSubscribed: true, unsubscribedAt: true, createdAt: true },
       }),
     ]);
     return toPage(rows, total, query);
@@ -142,7 +175,10 @@ export class NotificationsService {
 
   /** Everyone who ever left an email is waiting for the event. */
   private async addSubscribers(tx: Prisma.TransactionClient, eventId: number) {
-    const subscribers = await tx.notifySubscriber.findMany({ select: { email: true } });
+    const subscribers = await tx.notifySubscriber.findMany({
+      where: { isSubscribed: true },
+      select: { email: true },
+    });
     if (subscribers.length === 0) return;
     await tx.notifySignup.createMany({
       data: subscribers.map(({ email }) => ({ eventId, email })),

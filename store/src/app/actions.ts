@@ -154,6 +154,23 @@ function errorPaths(body: unknown): string[] {
 export type SubscribeResult = "ok" | "invalid" | "closed" | "failed";
 
 /** Puts an email on the list of the event the owner announced. */
+export type UnsubscribeResult = "ok" | "invalid" | "failed";
+
+/** The link in our emails. The backend checks the secret token and stops the emails. */
+export async function unsubscribeFromNotify(token: string): Promise<UnsubscribeResult> {
+  try {
+    await api("/notifications/unsubscribe", {
+      method: "POST",
+      clientIp: await clientIp(),
+      body: JSON.stringify({ token }),
+    });
+    return "ok";
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 400 || error.status === 404)) return "invalid";
+    return "failed";
+  }
+}
+
 export async function subscribeToNotify(email: string): Promise<SubscribeResult> {
   try {
     await api("/notifications/subscribe", {

@@ -14,6 +14,9 @@ export function proxy(request: NextRequest) {
   // Vulnerability scanners: a bare 404, without rendering a page.
   if (SCANNER_PATH.test(pathname)) return new NextResponse(null, { status: 404 });
 
+  // The link of our emails must work before the launch too.
+  if (pathname === "/unsubscribe") return NextResponse.next();
+
   if (isLaunched()) {
     return pathname === "/coming-soon" ? NextResponse.redirect(new URL("/", request.url)) : NextResponse.next();
   }
