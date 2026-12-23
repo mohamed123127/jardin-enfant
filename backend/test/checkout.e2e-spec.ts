@@ -242,11 +242,11 @@ describe('Checkout (e2e)', () => {
   });
 
   describe('the delivery fee', () => {
-    it('charges home delivery only the difference with the stop desk from 10 000 DA of items', async () => {
+    it('makes delivery free from 10 000 DA of items', async () => {
       const exactly = await seedVariant(prisma, { sellingPrice: 5000, name: 'A' });
       const res = await anonymous().post('/orders').send(validOrder(exactly.variantId, 2)).expect(201);
-      expect(res.body).toMatchObject({ subtotal: 10000, deliveryFee: 200, total: 10200 });
-      expect(carrier.parcels[0]!.price).toBe(10200);
+      expect(res.body).toMatchObject({ subtotal: 10000, deliveryFee: 0, total: 10000 });
+      expect(carrier.parcels[0]!.price).toBe(10000);
 
       const under = await seedVariant(prisma, { sellingPrice: 9999, name: 'B' });
       const paid = await anonymous().post('/orders').send(validOrder(under.variantId, 1)).expect(201);

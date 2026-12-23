@@ -2,7 +2,7 @@ import { FREE_DELIVERY_FROM } from "@/data/delivery";
 import { formatPriceSpaced as da } from "@/lib/format";
 
 export const nav = {
-  promoBar: `ابتداءً من ${da(FREE_DELIVERY_FROM)} دج: التوصيل إلى نقطة الاستلام مجاني، وللمنزل تدفع الفرق فقط !`,
+  promoBar: `ابتداءً من ${da(FREE_DELIVERY_FROM)} دج: التوصيل مجاني !`,
   closeBar: "إغلاق",
   openMenu: "القائمة",
   closeMenu: "إغلاق القائمة",

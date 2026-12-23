@@ -39,8 +39,8 @@ describe('Delivery (e2e)', () => {
   it('offers a mode only when the carrier serves it and our fee is set', async () => {
     const res = await http().get('/delivery/wilayas').expect(200);
     expect(res.body).toEqual([
-      { id: 16, nameFr: 'Alger', nameAr: 'الجزائر', homeFee: 600, deskFee: 400, reducedHomeFee: 200 },
-      { id: 31, nameFr: 'Oran', nameAr: 'وهران', homeFee: 700, deskFee: null, reducedHomeFee: 350 },
+      { id: 16, nameFr: 'Alger', nameAr: 'الجزائر', homeFee: 600, deskFee: 400, reducedHomeFee: 0 },
+      { id: 31, nameFr: 'Oran', nameAr: 'وهران', homeFee: 700, deskFee: null, reducedHomeFee: 0 },
       { id: 40, nameFr: 'Khenchela', nameAr: 'خنشلة', homeFee: null, deskFee: 500, reducedHomeFee: null },
     ]);
   });

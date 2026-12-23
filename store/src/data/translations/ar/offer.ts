@@ -3,8 +3,8 @@ import { formatPriceSpaced as da } from "@/lib/format";
 
 export const offer = {
   offerTitle: "عرض العيد الخاص",
-  offerHeadline: "نقطة الاستلام مجانًا",
-  offerSub: `ابتداءً من ${da(FREE_DELIVERY_FROM)} دج. وللتوصيل إلى المنزل تدفع الفرق فقط.`,
+  offerHeadline: "توصيل مجاني",
+  offerSub: `ابتداءً من ${da(FREE_DELIVERY_FROM)} دج.`,
   offerCta: "استفد من العرض",
   offerShort: "استفد منه",
 };

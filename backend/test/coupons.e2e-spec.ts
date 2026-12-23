@@ -417,17 +417,17 @@ describe('Coupons (e2e)', () => {
   });
 
   describe('the delivery fee', () => {
-    it('is free at the stop desk and only the difference at home from 10 000 DA paid', async () => {
+    it('is free at the stop desk and at home from 10 000 DA paid', async () => {
       const { variantId } = await seedVariant(prisma, { sellingPrice: 10_000 });
-      expect(await place(variantId)).toMatchObject({ deliveryFee: 200, total: 10_200 });
+      expect(await place(variantId)).toMatchObject({ deliveryFee: 0, total: 10_000 });
       const { address: _address, ...desk } = body(variantId, 1, { deliveryType: 'desk', stopDeskId: 'D16' });
       const res = await anonymous().post('/orders').send(desk).expect(201);
       expect(res.body).toMatchObject({ deliveryFee: 0, total: 10_000 });
     });
 
-    it('is half the home fee in a wilaya without a stop desk price', async () => {
+    it('is free at home too in a wilaya without a stop desk price', async () => {
       const { variantId } = await seedVariant(prisma, { sellingPrice: 10_000 });
-      expect(await place(variantId, 1, { wilayaId: 31 })).toMatchObject({ deliveryFee: 350, total: 10_350 });
+      expect(await place(variantId, 1, { wilayaId: 31 })).toMatchObject({ deliveryFee: 0, total: 10_000 });
     });
 
     it('is the normal fee when the coupon brings the order under 10 000 DA', async () => {

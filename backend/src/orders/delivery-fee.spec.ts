@@ -9,18 +9,12 @@ describe('delivery fee', () => {
     expect(deliveryFeeFor(under, 'desk', wilaya)).toBe(400);
   });
 
-  it('makes the stop desk free at the line and above it', () => {
-    expect(deliveryFeeFor(FREE_DELIVERY_FROM, 'desk', wilaya)).toBe(0);
-    expect(deliveryFeeFor(FREE_DELIVERY_FROM + 1, 'desk', wilaya)).toBe(0);
-  });
-
-  it('charges home delivery only the difference with the stop desk', () => {
-    expect(deliveryFeeFor(FREE_DELIVERY_FROM, 'home', wilaya)).toBe(200);
-    expect(deliveryFeeFor(FREE_DELIVERY_FROM, 'home', { homeFee: 400, deskFee: 500 })).toBe(0);
-  });
-
-  it('charges half the home fee where there is no stop desk price', () => {
-    expect(deliveryFeeFor(FREE_DELIVERY_FROM, 'home', { homeFee: 700, deskFee: 0 })).toBe(350);
+  it('makes delivery free at the line and above it, at home or at the stop desk', () => {
+    for (const mode of ['home', 'desk'] as const) {
+      expect(deliveryFeeFor(FREE_DELIVERY_FROM, mode, wilaya)).toBe(0);
+      expect(deliveryFeeFor(FREE_DELIVERY_FROM + 1, mode, wilaya)).toBe(0);
+    }
+    expect(deliveryFeeFor(FREE_DELIVERY_FROM, 'home', { homeFee: 700, deskFee: 0 })).toBe(0);
     expect(deliveryFeeFor(under, 'home', { homeFee: 700, deskFee: 0 })).toBe(700);
   });
 });

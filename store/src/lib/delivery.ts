@@ -9,11 +9,10 @@ export const offeredModes = (wilaya: DeliveryWilaya): DeliveryType[] =>
 
 /**
  * The fee of an order that pays `paid` for its clothes, after any coupon. From the free delivery
- * threshold the stop desk is free and home delivery costs the wilaya's reduced fee.
+ * threshold the delivery is free, at home or at the stop desk.
  */
 export function deliveryFee(paid: number, wilaya: DeliveryWilaya, mode: DeliveryType) {
-  if (paid < FREE_DELIVERY_FROM) return baseFee(wilaya, mode);
-  return mode === "desk" ? 0 : wilaya.reducedHomeFee;
+  return paid < FREE_DELIVERY_FROM ? baseFee(wilaya, mode) : 0;
 }
 
 export const amountToFreeDelivery = (paid: number) => Math.max(0, FREE_DELIVERY_FROM - paid);
