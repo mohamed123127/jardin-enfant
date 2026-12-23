@@ -21,10 +21,10 @@ export const FOOTER_ABOUT_LINKS: readonly (readonly [TextKey, string])[] = [
   ["footSizeHelp", "/#size-guide"],
 ];
 
-/** Fill in the profile URLs; "#" keeps the icon inert until then. */
+/** Shop profiles, used by the footer and the coming-soon page. */
 export const SOCIAL_LINKS = [
-  { id: "facebook", label: "Facebook", href: "#" },
-  { id: "instagram", label: "Instagram", href: "#" },
+  { id: "facebook", label: "Facebook", href: "https://www.facebook.com/profile.php?id=61579701570738" },
+  { id: "instagram", label: "Instagram", href: "https://www.instagram.com/jardin_denfants1" },
   { id: "telegram", label: "Telegram", href: TELEGRAM_URL },
 ] as const;
 
