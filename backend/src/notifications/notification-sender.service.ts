@@ -60,6 +60,8 @@ export class NotificationSenderService implements OnApplicationBootstrap, OnModu
           orderBy: { id: 'asc' },
           take: BATCH,
         });
+        // The backend's own public address: mail apps post to it from their unsubscribe button.
+        const api = (process.env.PUBLIC_API_URL ?? '').replace(/\/$/, '');
         const subscribers = new Map(
           (
             await this.prisma.notifySubscriber.findMany({
@@ -78,6 +80,7 @@ export class NotificationSenderService implements OnApplicationBootstrap, OnModu
               continue;
             }
             await this.mailer.send({
+              oneClickUrl: api ? `${api}/notifications/unsubscribe/one-click?token=${subscriber.unsubscribeToken}` : '',
               unsubscribeUrl: `${(process.env.STORE_URL ?? '').replace(/\/$/, '')}/unsubscribe?token=${subscriber.unsubscribeToken}`,
               to: signup.email,
               subject: event.subject,

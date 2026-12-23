@@ -43,6 +43,17 @@ export class NotificationsController {
     return this.notifications.unsubscribe(dto);
   }
 
+  /**
+   * The List-Unsubscribe-Post of the emails: Gmail and others call it from their
+   * "Unsubscribe" button, with the token in the address and a form body.
+   */
+  @Public()
+  @Post('unsubscribe/one-click')
+  @HttpCode(200)
+  unsubscribeOneClick(@Query({ schema: unsubscribeSchema }) dto: UnsubscribeDto) {
+    return this.notifications.unsubscribe(dto);
+  }
+
   @Get('events')
   findEvents() {
     return this.notifications.findEvents();

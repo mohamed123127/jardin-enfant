@@ -90,6 +90,10 @@ describe('Notifications (e2e)', () => {
     await http().post('/notifications/unsubscribe').send({ token: 'x'.repeat(64) }).expect(404);
     await http().post('/notifications/unsubscribe').send({ token: 'short' }).expect(400);
     await http().post('/notifications/unsubscribe').set('X-Test-Anonymous', '1').send({ token: rows[0]!.unsubscribeToken }).expect(200);
+    // The mail app's own button posts to the one-click address, token in the query.
+    await http().post(`/notifications/unsubscribe/one-click?token=${rows[1]!.unsubscribeToken}`).send('List-Unsubscribe=One-Click').expect(200);
+    expect((await prisma.notifySubscriber.findUniqueOrThrow({ where: { id: rows[1]!.id } })).isSubscribed).toBe(false);
+    await prisma.notifySubscriber.update({ where: { id: rows[1]!.id }, data: { isSubscribed: true, unsubscribedAt: null } });
     // Twice is fine.
     await http().post('/notifications/unsubscribe').send({ token: rows[0]!.unsubscribeToken }).expect(200);
 
