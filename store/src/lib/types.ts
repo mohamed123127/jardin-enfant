@@ -47,7 +47,16 @@ export interface ProductBase {
   createdAt: string;
 }
 
+/** A kind of clothing a product can be in, used by the shop filter. */
+export interface Category {
+  id: number;
+  nameFr: string;
+  nameAr: string;
+}
+
 export interface ProductListItem extends ProductBase {
+  /** The categories the product is in. */
+  categoryIds?: number[];
   mainImage: ProductImage | null;
   /** Total stock over all variants, filled by the list endpoint. */
   totalStock?: number;

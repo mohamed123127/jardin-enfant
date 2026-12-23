@@ -1,8 +1,19 @@
 import { apiClient } from '@/lib/api-client';
-import type { AppSettings, Color, Size } from '@/lib/types';
+import type { AppSettings, Category, Color, Size } from '@/lib/types';
 
 export type ColorInput = Pick<Color, 'nameAr' | 'nameFr' | 'hex' | 'family'>;
+export type CategoryInput = Pick<Category, 'nameAr' | 'nameFr'>;
 export type SizeInput = Pick<Size, 'name' | 'maxName' | 'unitName' | 'order'>;
+
+export const categoriesApi = {
+  list: async () => (await apiClient.get<Category[]>('/categories')).data,
+  create: async (data: CategoryInput) => (await apiClient.post<Category>('/categories', data)).data,
+  update: async (id: number, data: Partial<CategoryInput>) =>
+    (await apiClient.patch<Category>(`/categories/${id}`, data)).data,
+  remove: async (id: number) => {
+    await apiClient.delete(`/categories/${id}`);
+  },
+};
 
 export const colorsApi = {
   list: async () => (await apiClient.get<Color[]>('/colors')).data,

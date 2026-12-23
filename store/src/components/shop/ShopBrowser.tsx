@@ -9,12 +9,14 @@ import {
   priceBounds,
   NO_FILTERS,
   parseAge,
+  parseCat,
   parseCategory,
+  usedCategories,
   uniqueColors,
   type Filters,
   type Sort,
 } from "@/lib/shop";
-import type { ProductListItem } from "@/lib/types";
+import type { Category, ProductListItem } from "@/lib/types";
 import { EidProductCard } from "../eid/EidProductCard";
 import { FilterSidebar } from "./FilterSidebar";
 import { Pagination } from "./Pagination";
@@ -23,19 +25,21 @@ import { ShopBanner } from "./ShopBanner";
 const PAGE_SIZE = 9;
 
 /** Boutique grid with filters. Filtering happens in the browser: the API returns every visible product at once. */
-export function ShopBrowser({ products }: { products: ProductListItem[] }) {
+export function ShopBrowser({ products, categories }: { products: ProductListItem[]; categories: Category[] }) {
   const { t } = useLang();
   const params = useSearchParams();
   const [filters, setFilters] = useState<Filters>(() => ({
     ...NO_FILTERS,
     category: parseCategory(params.get("c")),
     age: parseAge(params.get("age")),
+    cat: parseCat(params.get("cat"), categories),
   }));
   const [page, setPage] = useState(1);
   const [drawer, setDrawer] = useState(false);
   const [now] = useState(() => Date.now());
 
   const colors = useMemo(() => uniqueColors(products), [products]);
+  const kinds = useMemo(() => usedCategories(products, categories), [products, categories]);
   const bounds = useMemo(() => priceBounds(products), [products]);
   const filtered = useMemo(() => applyFilters(products, filters, now), [products, filters, now]);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -46,7 +50,7 @@ export function ShopBrowser({ products }: { products: ProductListItem[] }) {
     setFilters((f) => ({ ...f, ...patch }));
     setPage(1);
   };
-  const sidebar = <FilterSidebar filters={filters} colors={colors} priceBounds={bounds} onChange={change} />;
+  const sidebar = <FilterSidebar filters={filters} colors={colors} kinds={kinds} priceBounds={bounds} onChange={change} />;
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-4 md:px-8 lg:px-12 mt-8">

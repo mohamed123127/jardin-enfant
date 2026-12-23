@@ -4,6 +4,12 @@ export const COLOR_FAMILIES = [
 ] as const;
 export type ColorFamily = (typeof COLOR_FAMILIES)[number];
 
+export interface Category {
+  id: number;
+  nameAr: string;
+  nameFr: string;
+}
+
 export interface Color {
   id: number;
   nameAr: string;
@@ -59,6 +65,8 @@ export interface ProductBase {
   createdAt: string;
   updatedAt: string;
   ageRange: AgeRange | null;
+  /** The categories the product is in. */
+  categoryIds: number[];
 }
 
 export interface ProductListItem extends ProductBase {
@@ -94,6 +102,7 @@ export interface ProductInput {
   oldPrice: number | null;
   gender: Gender;
   isVisible: boolean;
+  categoryIds?: number[];
 }
 
 export interface UploadLink {

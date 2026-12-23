@@ -49,6 +49,29 @@ model Color {
   @@map("colors")
 }
 
+model Category {
+  id     Int    @id @default(autoincrement())
+  nameAr String @unique
+  nameFr String @unique
+
+  products ProductCategory[]
+
+  @@map("categories")
+}
+
+/// A product can be in several categories. Deleting either side removes the link.
+model ProductCategory {
+  productId  Int
+  categoryId Int
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+  @@map("product_categories")
+}
+
 model Size {
   id       Int      @id @default(autoincrement())
   name     Int
@@ -81,6 +104,7 @@ model Product {
   variants Variant[]
   images   Image[]
   measures SizeMeasure[]
+  categories ProductCategory[]
 
   @@index([createdAt, id])
   @@map("products")

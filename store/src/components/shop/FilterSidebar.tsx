@@ -4,18 +4,19 @@ import { ageBucketLabel } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import { formatPrice } from "@/lib/format";
 import { AGE_BUCKETS, CATEGORIES, FAMILY_HEX, PRICE_STEP, type Category, type Filters } from "@/lib/shop";
-import type { ColorFamily } from "@/lib/types";
+import type { Category as ProductKind, ColorFamily } from "@/lib/types";
 
 type Props = {
   filters: Filters;
   colors: ColorFamily[];
+  kinds: ProductKind[];
   priceBounds: [number, number];
   onChange: (patch: Partial<Filters>) => void;
 };
 
 const CATEGORY_LABEL = { girl: "navGirls", boy: "navBoys", new: "navNew", promo: "navPromo" } as const;
 
-export function FilterSidebar({ filters, colors, priceBounds, onChange }: Props) {
+export function FilterSidebar({ filters, colors, kinds, priceBounds, onChange }: Props) {
   const { t, lang } = useLang();
 
   return (
@@ -38,6 +39,29 @@ export function FilterSidebar({ filters, colors, priceBounds, onChange }: Props)
           ))}
         </ul>
       </Card>
+
+      {kinds.length > 0 && (
+        <Card title={t.filterType} icon={<ShirtIcon />}>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {kinds.map((k) => {
+              const on = filters.cat === k.id;
+              return (
+                <button
+                  key={k.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onChange({ cat: on ? null : k.id })}
+                  className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
+                    on ? "bg-eid-green text-white shadow-sm shadow-eid-green/30" : "bg-white text-eid-ink ring-1 ring-eid-line hover:ring-eid-olive"
+                  }`}
+                >
+                  {lang === "ar" ? k.nameAr : k.nameFr}
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
       <Card title={t.filterSize} icon={<ShirtIcon />}>
         <div className="flex flex-wrap gap-2 pt-1">

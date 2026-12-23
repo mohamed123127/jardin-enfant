@@ -2,6 +2,7 @@ export const shop = {
   shopHeroSub1: "اكتشف مجموعتنا",
   shopHeroSub2: "من ملابس الأطفال",
   filterCategories: "الفئات",
+  filterType: "نوع الملابس",
   filterSize: "المقاس",
   filterPrice: "السعر (دج)",
   filterColor: "اللون",

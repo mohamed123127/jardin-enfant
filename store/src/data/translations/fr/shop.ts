@@ -2,6 +2,7 @@ export const shop = {
   shopHeroSub1: "Découvrez notre collection",
   shopHeroSub2: "de vêtements pour enfants",
   filterCategories: "Catégories",
+  filterType: "Type de vêtement",
   filterSize: "Taille",
   filterPrice: "Prix (DA)",
   filterColor: "Couleur",

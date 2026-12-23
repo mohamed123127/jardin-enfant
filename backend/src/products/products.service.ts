@@ -49,6 +49,7 @@ const listSelect = {
     where: { isMain: true },
     select: { id: true, path: true, colorId: true },
   },
+  categories: { select: { categoryId: true } },
 } satisfies Prisma.ProductSelect;
 
 const detailSelect = {
@@ -61,6 +62,7 @@ const detailSelect = {
     orderBy: imageOrder,
     select: { id: true, path: true, colorId: true, isMain: true },
   },
+  categories: { select: { categoryId: true } },
   measures: {
     orderBy: { size: { order: 'asc' } },
     select: {
@@ -92,8 +94,9 @@ export class ProductsService {
         select: listSelect,
       }),
     ]);
-    const data = rows.map(({ variants, images, ...product }) => ({
+    const data = rows.map(({ variants, images, categories, ...product }) => ({
       ...product,
+      categoryIds: categories.map((c) => c.categoryId),
       ageRange: ageRange(variants.map((v) => v.size)),
       totalStock: variants.reduce((sum, v) => sum + v.stock, 0),
       colors: [...new Map(variants.map((v) => [v.color.id, v.color])).values()],
@@ -119,16 +122,17 @@ export class ProductsService {
     if (!row || (visibleOnly && !row.isVisible)) {
       throw new NotFoundException(`Product ${id} not found`);
     }
-    const { variants, measures, ...product } = row;
+    const { variants, measures, categories, ...product } = row;
     return {
       ...product,
+      categoryIds: categories.map((c) => c.categoryId),
       measurements: measures,
       ageRange: ageRange(variants.map((v) => v.size)),
       variants: variants.map(toVariantDto),
     };
   }
 
-  async create({ measurements, ...dto }: CreateProductDto) {
+  async create({ measurements, categoryIds, ...dto }: CreateProductDto) {
     // Take the next id first: the barcode is computed from it.
     const [{ id }] = await this.prisma.$queryRaw<{ id: number }[]>`
       SELECT nextval(pg_get_serial_sequence('"products"', 'id'))::int AS id`;
@@ -143,11 +147,12 @@ export class ProductsService {
         select: { id: true },
       });
       await this.replaceMeasurements(tx, id, measurements);
+      await this.replaceCategories(tx, id, categoryIds);
     });
     return this.findOne(id);
   }
 
-  async update(id: number, { measurements, ...dto }: UpdateProductDto) {
+  async update(id: number, { measurements, categoryIds, ...dto }: UpdateProductDto) {
     if (dto.oldPrice !== undefined || dto.sellingPrice !== undefined) {
       const current = await this.prisma.product.findUnique({
         where: { id },
@@ -162,8 +167,32 @@ export class ProductsService {
       // An empty update still checks that the product exists.
       await tx.product.update({ where: { id }, data: dto });
       await this.replaceMeasurements(tx, id, measurements);
+      await this.replaceCategories(tx, id, categoryIds);
     });
     return this.findOne(id);
+  }
+
+  /** Replaces the categories of the product. Undefined leaves them alone. */
+  private async replaceCategories(
+    tx: Prisma.TransactionClient,
+    productId: number,
+    categoryIds: number[] | undefined,
+  ) {
+    if (categoryIds === undefined) return;
+    const ids = [...new Set(categoryIds)];
+    const found = new Set(
+      (await tx.category.findMany({ where: { id: { in: ids } }, select: { id: true } })).map(
+        (c) => c.id,
+      ),
+    );
+    const unknown = categoryIds.flatMap((id, i) =>
+      found.has(id) ? [] : [{ message: `Category ${id} does not exist`, path: ['categoryIds', i] }],
+    );
+    if (unknown.length > 0) throw validationException(unknown);
+    await tx.productCategory.deleteMany({ where: { productId } });
+    await tx.productCategory.createMany({
+      data: ids.map((categoryId) => ({ productId, categoryId })),
+    });
   }
 
   /** Replaces the whole set. Undefined leaves it alone. Only sizes the product has a variant of. */

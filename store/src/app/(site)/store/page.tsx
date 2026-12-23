@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Message } from "@/components/Message";
 import { ShopBrowser } from "@/components/shop/ShopBrowser";
 import { ShopHero } from "@/components/shop/ShopHero";
-import { getProducts } from "@/lib/api";
+import { getCategories, getProducts } from "@/lib/api";
 import type { ProductListItem } from "@/lib/types";
 
 export const metadata = { title: "Boutique — Jardin d'Enfants" };
@@ -23,10 +23,11 @@ async function Products() {
   try {
     products = (await getProducts()).data;
   } catch {}
+  const categories = await getCategories();
 
   if (!products) return <Message id="loadError" />;
   if (products.length === 0) return <Message id="noProducts" />;
-  return <ShopBrowser products={products} />;
+  return <ShopBrowser products={products} categories={categories} />;
 }
 
 function GridSkeleton() {

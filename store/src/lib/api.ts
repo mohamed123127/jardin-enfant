@@ -1,5 +1,5 @@
 import "server-only";
-import type { DeliveryWilaya, OrderTracking, Page, ProductDetail, ProductListItem } from "./types";
+import type { Category, DeliveryWilaya, OrderTracking, Page, ProductDetail, ProductListItem } from "./types";
 
 const API_URL = process.env.API_URL ?? "http://localhost:3000";
 const INTERNAL_API_KEY = process.env.INTERNAL_API_KEY;
@@ -41,6 +41,9 @@ export const getProducts = (page = 1, pageSize = 100) =>
   api<Page<ProductListItem>>(
     `/products?visible=true&page=${page}&pageSize=${pageSize}`,
   );
+
+/** The categories of the filter. A failure only hides that filter. */
+export const getCategories = () => api<Category[]>("/categories").catch(() => [] as Category[]);
 
 export async function getProduct(id: number): Promise<ProductDetail | null> {
   try {

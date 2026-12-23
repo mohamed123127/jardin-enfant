@@ -45,6 +45,7 @@ const productFields = z.strictObject({
   // Optional: a missing or blank description is stored as an empty string.
   description: z.string().trim(),
   measurements: measurementsSchema,
+  categoryIds: z.array(z.number().int().positive()).max(50),
   purchasePrice: price,
   sellingPrice: price,
   oldPrice: price.nullable(),
@@ -53,7 +54,7 @@ const productFields = z.strictObject({
 });
 
 export const createProductSchema = productFields
-  .partial({ description: true, oldPrice: true, isVisible: true, measurements: true })
+  .partial({ description: true, oldPrice: true, isVisible: true, measurements: true, categoryIds: true })
   .refine(oldPriceIsHigher, {
     message: OLD_PRICE_MESSAGE,
     path: ['oldPrice'],

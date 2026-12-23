@@ -8,7 +8,7 @@ import { errorMessage } from '@/lib/api-client';
 import { barcodeLabel, formatPrice } from '@/lib/format';
 import { imageUrl } from '@/lib/images';
 import type { Gender, ProductDetail } from '@/lib/types';
-import { useAppSettings, useColors, useSizes } from '@/features/settings/hooks/use-settings';
+import { useAppSettings, useCategories, useColors, useSizes } from '@/features/settings/hooks/use-settings';
 import { PartialCreateError } from '../services/products.api';
 import { useCreateFullProduct, useSaveProductChanges } from '../hooks/use-products';
 import { clearProductDraft, saveProductDraft, type ProductDraft } from '../services/product-draft';
@@ -59,6 +59,7 @@ const field =
 export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraft, product, onClose, onPartial, onFailed, notice }: Props) {
   const { data: colors = [] } = useColors();
   const { data: sizes = [] } = useSizes();
+  const { data: categories = [] } = useCategories();
   const { data: settings } = useAppSettings();
   const create = useCreateFullProduct();
   const save = useSaveProductChanges();
@@ -69,6 +70,7 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
   const [name, setName] = useState(product?.name ?? restored?.draft.name ?? '');
   const [description, setDescription] = useState(product?.description ?? restored?.draft.description ?? '');
   const [gender, setGender] = useState<Gender>(product?.gender ?? restored?.draft.gender ?? 'unisex');
+  const [categoryIds, setCategoryIds] = useState<number[]>(product?.categoryIds ?? restored?.draft.categoryIds ?? []);
   const [isVisible, setIsVisible] = useState(product?.isVisible ?? restored?.draft.isVisible ?? true);
   // A new product starts from the shared defaults, which can arrive after the form opens: until the admin types, the form follows them.
   const defaults = product ? undefined : settings;
@@ -115,7 +117,7 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
   }, []);
 
   // A new product with changes asks before it closes. Compared with what the form started from.
-  const formKey = JSON.stringify([name, description, gender, isVisible, pricingEdit, measures, variants, images.map((i) => [i.key, i.colorId, i.isMain])]);
+  const formKey = JSON.stringify([name, description, gender, categoryIds, isVisible, pricingEdit, measures, variants, images.map((i) => [i.key, i.colorId, i.isMain])]);
   const [startKey] = useState(formKey);
   const dirty = !product && formKey !== startKey;
   const [confirming, setConfirming] = useState(false);
@@ -141,6 +143,7 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
       name,
       description,
       gender,
+      categoryIds,
       isVisible,
       pricing: pricingEdit,
       measures,
@@ -188,7 +191,7 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
       setError(problems[first] ?? null);
       return;
     }
-    const fields = { name: name.trim(), description: description.trim(), purchasePrice, sellingPrice, oldPrice, gender, isVisible };
+    const fields = { name: name.trim(), description: description.trim(), purchasePrice, sellingPrice, oldPrice, gender, isVisible, categoryIds };
     const measurements = measurementsToSave(measures, sizeIds);
     const removed = product
       ? product.variants.filter((o) => !variants.some((v) => v.id === o.id)).length
@@ -315,6 +318,29 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
                     <input type="checkbox" checked={isVisible} onChange={(e) => setIsVisible(e.target.checked)} className="w-4 h-4 accent-[#1757DD]" />
                     Visible in the store
                   </label>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Categories <span className="font-normal text-slate-400">(used by the store filter)</span></label>
+                  {categories.length === 0 ? (
+                    <p className="text-xs text-slate-400">No category yet. Create some in Settings → Categories.</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {categories.map((c) => {
+                        const on = categoryIds.includes(c.id);
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => setCategoryIds(on ? categoryIds.filter((id) => id !== c.id) : [...categoryIds, c.id])}
+                            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${on ? 'bg-[#1757DD] border-[#1757DD] text-white' : 'bg-white border-[#E5E9EA] text-slate-600 hover:border-[#1757DD]'}`}
+                          >
+                            {c.nameFr}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
                 {!product && (
                   <p className="text-[11px] text-slate-400 pt-2 border-t border-slate-100">

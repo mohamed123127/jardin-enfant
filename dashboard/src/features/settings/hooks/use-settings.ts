@@ -1,18 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   appSettingsApi,
+  categoriesApi,
   colorsApi,
   sizesApi,
   wilayasApi,
+  type CategoryInput,
   type ColorInput,
   type SizeInput,
 } from '../services/settings.api';
 
 export const useColors = () => useQuery({ queryKey: ['colors'], queryFn: colorsApi.list });
+export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: categoriesApi.list });
 export const useSizes = () => useQuery({ queryKey: ['sizes'], queryFn: sizesApi.list });
 
 function useMasterMutation<TVars, TData>(
-  key: 'colors' | 'sizes',
+  key: 'colors' | 'sizes' | 'categories',
   fn: (vars: TVars) => Promise<TData>,
 ) {
   const queryClient = useQueryClient();
@@ -33,6 +36,15 @@ export const useUpdateColor = () =>
   );
 export const useDeleteColor = () =>
   useMasterMutation('colors', (id: number) => colorsApi.remove(id));
+
+export const useCreateCategory = () =>
+  useMasterMutation('categories', (data: CategoryInput) => categoriesApi.create(data));
+export const useUpdateCategory = () =>
+  useMasterMutation('categories', ({ id, data }: { id: number; data: Partial<CategoryInput> }) =>
+    categoriesApi.update(id, data),
+  );
+export const useDeleteCategory = () =>
+  useMasterMutation('categories', (id: number) => categoriesApi.remove(id));
 
 export const useCreateSize = () =>
   useMasterMutation('sizes', (data: SizeInput) => sizesApi.create(data));

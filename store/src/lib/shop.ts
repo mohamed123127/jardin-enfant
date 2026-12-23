@@ -1,6 +1,6 @@
 import { AGE_BUCKETS } from "@/data/age-buckets";
 import { CATEGORIES } from "@/data/categories";
-import { COLOR_FAMILIES, type ColorFamily, type ProductListItem } from "./types";
+import { COLOR_FAMILIES, type Category as ShopCategory, type ColorFamily, type ProductListItem } from "./types";
 
 export type Unit = "months" | "years";
 export type AgeBucket = { id: string; min: number; max: number; unit: Unit };
@@ -30,10 +30,12 @@ export interface Filters {
   price: [number, number] | null;
   /** A basic color: shows every product that has a color of this family. */
   color: ColorFamily | null;
+  /** A category the admin created: shows the products that joined it. */
+  cat: number | null;
   sort: Sort;
 }
 
-export const NO_FILTERS: Filters = { category: "all", age: null, price: null, color: null, sort: "relevance" };
+export const NO_FILTERS: Filters = { category: "all", age: null, price: null, color: null, cat: null, sort: "relevance" };
 
 /** A size fits a bucket when its range overlaps it. */
 const fitsAge = (v: { size: number; maxSize: number; unit: Unit }, age: AgeBucket | undefined) => {
@@ -54,6 +56,7 @@ export function applyFilters(products: ProductListItem[], f: Filters, now = Date
     if (f.category === "promo" && !isPromo(p)) return false;
     // Colour and size must be in stock together: "red, 3-4 ans" needs a red piece in a 3-4 ans size.
     if ((age || f.color != null) && !p.inStock?.some((v) => fitsAge(v, age) && (f.color == null || familyOf.get(v.colorId) === f.color))) return false;
+    if (f.cat != null && !p.categoryIds?.includes(f.cat)) return false;
     if (f.price && (p.sellingPrice < f.price[0] || p.sellingPrice > f.price[1])) return false;
     return true;
   });
@@ -88,3 +91,13 @@ export const uniqueColors = (products: ProductListItem[]): ColorFamily[] => {
 export const parseCategory = (v: string | null): Category =>
   CATEGORIES.includes(v as Category) ? (v as Category) : "all";
 export const parseAge = (v: string | null) => (AGE_BUCKETS.some((b) => b.id === v) ? v : null);
+
+/** Categories offered by the filter: those with at least one product, in the admin's order. */
+export const usedCategories = (products: ProductListItem[], all: ShopCategory[]) => {
+  const used = new Set(products.flatMap((p) => p.categoryIds ?? []));
+  return all.filter((c) => used.has(c.id));
+};
+export const parseCat = (v: string | null, all: ShopCategory[]) => {
+  const id = Number(v);
+  return all.some((c) => c.id === id) ? id : null;
+};

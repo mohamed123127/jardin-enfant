@@ -10,6 +10,7 @@ export interface ProductDraft {
   description: string;
   gender: Gender;
   isVisible: boolean;
+  categoryIds?: number[];
   /** null: the admin never touched pricing, so it follows the shared defaults. */
   pricing: PricingState | null;
   measures: DraftMeasures;
