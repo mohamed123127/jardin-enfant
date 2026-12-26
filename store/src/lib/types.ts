@@ -45,6 +45,8 @@ export interface ProductBase {
   isVisible: boolean;
   ageRange: AgeRange | null;
   createdAt: string;
+  /** The categories the product is in. */
+  categoryIds?: number[];
 }
 
 /** A kind of clothing a product can be in, used by the shop filter. */
@@ -55,8 +57,6 @@ export interface Category {
 }
 
 export interface ProductListItem extends ProductBase {
-  /** The categories the product is in. */
-  categoryIds?: number[];
   mainImage: ProductImage | null;
   /** Total stock over all variants, filled by the list endpoint. */
   totalStock?: number;
@@ -79,9 +79,22 @@ export interface SizeMeasurement {
   shirtLength: number | null;
   sleeveLength: number | null;
   pantsLength: number | null;
+  chestWidth: number | null;
+}
+
+/** A suggestion on a product page: another product to buy with it, maybe at a discount. */
+export interface ProductOffer {
+  id: number;
+  linkedProductId: number;
+  textFr: string;
+  textAr: string;
+  discountType: "percent" | "amount" | null;
+  discountValue: number | null;
+  linked: { id: number; name: string; sellingPrice: number; oldPrice: number | null; imagePath: string | null };
 }
 
 export interface ProductDetail extends ProductBase {
+  offers?: ProductOffer[];
   variants: Variant[];
   measurements: SizeMeasurement[];
   images: ProductImage[];

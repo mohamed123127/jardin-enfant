@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Message } from "@/components/Message";
 import { ProductView } from "@/components/ProductView";
-import { getProduct } from "@/lib/api";
+import { getCategories, getProduct } from "@/lib/api";
 import type { ProductDetail } from "@/lib/types";
 
 export default function ProductPage({ params }: PageProps<"/store/[id]">) {
@@ -30,5 +30,13 @@ async function Product({ params }: { params: PageProps<"/store/[id]">["params"] 
 
   if (failed) return <Message id="loadError" backToShop />;
   if (!product) return <Message id="notFound" backToShop />;
-  return <ProductView product={product} />;
+
+  // The measurement picture is the dress one for products in the "Robes" category.
+  const categories = await getCategories();
+  const isDress = categories.some(
+    (c) =>
+      (product?.categoryIds ?? []).includes(c.id) &&
+      (/^\s*robes?\s*$/i.test(c.nameFr) || /^\s*(فساتين|فستان|روب|روبة|روبات)\s*$/.test(c.nameAr)),
+  );
+  return <ProductView product={product} isDress={isDress} />;
 }

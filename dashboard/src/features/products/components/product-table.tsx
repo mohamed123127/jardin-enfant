@@ -13,12 +13,14 @@ interface Props {
   meta: Page<ProductListItem>['meta'];
   onEdit: (id: number) => void;
   onAddNew: () => void;
+  /** A filter is on: an empty list then means no match, not no products. */
+  filtered?: boolean;
   onPageChange: (page: number) => void;
 }
 
 const GENDER = { boy: 'Boy', girl: 'Girl', unisex: 'Unisex' } as const;
 
-export function ProductTable({ products, meta, onEdit, onAddNew, onPageChange }: Props) {
+export function ProductTable({ products, meta, onEdit, onAddNew, onPageChange, filtered }: Props) {
   const remove = useDeleteProduct();
   const update = useUpdateProduct();
 
@@ -30,6 +32,14 @@ export function ProductTable({ products, meta, onEdit, onAddNew, onPageChange }:
       alert(errorMessage(err));
     }
   };
+
+  if (products.length === 0 && filtered) {
+    return (
+      <div className="bg-white rounded-2xl border border-[#E5E9EA] py-20 text-center text-sm text-slate-500">
+        No product matches these filters.
+      </div>
+    );
+  }
 
   if (products.length === 0) {
     return (

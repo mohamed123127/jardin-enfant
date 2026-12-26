@@ -14,11 +14,11 @@ export const FOOTER_QUICK_LINKS: readonly (readonly [TextKey, string])[] = [
 ];
 
 export const FOOTER_ABOUT_LINKS: readonly (readonly [TextKey, string])[] = [
-  ["footFaq", "#about"],
-  ["footQuality", "#about"],
-  ["footDelivery", "#about"],
-  ["footReturns", "#about"],
-  ["footSizeHelp", "/#size-guide"],
+  ["footFaq", "/faq"],
+  ["footQuality", "/faq#quality"],
+  ["footDelivery", "/faq#delivery"],
+  ["footReturns", "/faq#returns"],
+  ["footSizeHelp", "/faq#size"],
 ];
 
 /** Shop profiles, used by the footer and the coming-soon page. */

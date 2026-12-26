@@ -10,8 +10,9 @@ import { addToCart as trackAddToCart, viewContent } from "@/lib/metaPixel";
 import { measuresFor } from "@/lib/sizeguide";
 import type { Color, ProductDetail } from "@/lib/types";
 import { CloudImage } from "./CloudImage";
+import { OffersCarousel } from "./OffersCarousel";
 
-export function ProductView({ product }: { product: ProductDetail }) {
+export function ProductView({ product, isDress = false }: { product: ProductDetail; isDress?: boolean }) {
   const { lang, t } = useLang();
   const cart = useCart();
   const router = useRouter();
@@ -27,17 +28,29 @@ export function ProductView({ product }: { product: ProductDetail }) {
   }, [product.variants]);
 
   const measurementOf = useMemo(() => new Map(product.measurements.map((m) => [m.sizeId, m])), [product.measurements]);
-  const measureColumns = ([
-    ["shirtLength", t.shirtLength],
-    ["sleeveLength", t.sleeveLength],
-    ["pantsLength", t.pantsLength],
-  ] as const).filter(([key]) => product.measurements.some((m) => m[key] != null));
+  // A dress shows chest width, sleeve and dress length, in this order.
+  const measureColumns = (
+    isDress
+      ? ([
+          ["chestWidth", t.chestWidth],
+          ["sleeveLength", t.dressSleeveLength],
+          ["shirtLength", t.dressLength],
+        ] as const)
+      : ([
+          ["shirtLength", t.shirtLength],
+          ["sleeveLength", t.sleeveLength],
+          ["pantsLength", t.pantsLength],
+        ] as const)
+  ).filter(([key]) => product.measurements.some((m) => m[key] != null));
 
   const firstAvailable = product.variants.find((v) => v.stock > 0);
   const [colorId, setColorId] = useState<number | null>(
     firstAvailable?.color.id ?? colors[0]?.id ?? null,
   );
-  const [sizeId, setSizeId] = useState<number | null>(null);
+  /** The first size in stock for a color (smallest first), so a size is always selected. */
+  const firstSizeOf = (cId: number | null) =>
+    sizes.find((sz) => product.variants.some((v) => v.color.id === cId && v.size.id === sz.id && v.stock > 0))?.id ?? null;
+  const [sizeId, setSizeId] = useState<number | null>(() => firstSizeOf(colorId));
   const selectedMeasure = sizeId != null ? measurementOf.get(sizeId) : undefined;
   const selectedMeasures = measureColumns.flatMap(([key, label]) => {
     const value = selectedMeasure?.[key];
@@ -76,7 +89,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
     setQuantity(1);
     // Keep the size only if it exists in this color with stock.
     const keep = product.variants.find((v) => v.color.id === id && v.size.id === sizeId && v.stock > 0);
-    if (!keep) setSizeId(null);
+    if (!keep) setSizeId(firstSizeOf(id));
   };
 
   const canBuy = selected != null && remaining > 0;
@@ -250,9 +263,10 @@ export function ProductView({ product }: { product: ProductDetail }) {
                   </div>
                 ))}
               </dl>
-              <Image src="/measurements.jpg" alt="" width={400} height={400} sizes="(max-width: 639px) 100vw, 400px" className="h-auto w-full rounded-lg bg-white sm:relative sm:h-24 sm:w-24 sm:shrink-0 sm:origin-top-right sm:cursor-zoom-in sm:transition-transform sm:duration-200 sm:hover:z-20 sm:hover:scale-[4] sm:hover:shadow-xl sm:hover:ring-1 sm:hover:ring-black/10 sm:rtl:origin-top-left" />
+              <Image src={isDress ? "/measurements-dress.jpg" : "/measurements.jpg"} alt="" width={400} height={400} sizes="(max-width: 639px) 100vw, 400px" className="h-auto w-full rounded-lg bg-white sm:relative sm:h-24 sm:w-24 sm:object-contain sm:shrink-0 sm:origin-top-right sm:cursor-zoom-in sm:transition-transform sm:duration-200 sm:hover:z-20 sm:hover:scale-[4] sm:hover:shadow-xl sm:hover:ring-1 sm:hover:ring-black/10 sm:rtl:origin-top-left" />
             </div>
           )}
+          {selectedMeasures.length > 0 && <SizeAlert text={t.sizeCompareAlert} className="mt-3" />}
         </section>
 
         <div className="mt-6 flex items-center gap-4">
@@ -279,6 +293,8 @@ export function ProductView({ product }: { product: ProductDetail }) {
         >
           {t.buyNow}
         </button>
+
+        {product.offers && product.offers.length > 0 && <OffersCarousel offers={product.offers} />}
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           {[
@@ -323,6 +339,7 @@ export function ProductView({ product }: { product: ProductDetail }) {
               <button type="button" onClick={() => setOpen(false)} aria-label="Fermer" className="text-2xl leading-none">×</button>
             </div>
             <p className="mt-1 text-xs text-neutral-500">{measureColumns.length ? t.garmentMeasuresNote : t.sizeGuideNote}</p>
+            <SizeAlert text={t.sizeCompareAlert} className="mt-3" />
             <table className="mt-4 w-full text-center text-sm">
               <thead>
                 <tr className="border-b text-xs uppercase text-neutral-500">
@@ -365,5 +382,15 @@ export function ProductView({ product }: { product: ProductDetail }) {
         </div>
       )}
     </div>
+  );
+}
+
+function SizeAlert({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <p role="note" className={`flex items-center justify-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-center text-[13px] font-bold text-amber-700 ring-1 ring-amber-200 ${className}`}>
+      <span aria-hidden>⚠</span>
+      {text}
+      <span aria-hidden>⚠</span>
+    </p>
   );
 }

@@ -53,7 +53,8 @@ export function applyFilters(products: ProductListItem[], f: Filters, now = Date
     if (f.category === "girl" && p.gender === "boy") return false;
     if (f.category === "boy" && p.gender === "girl") return false;
     if (f.category === "new" && !isNew(p, now)) return false;
-    if (f.category === "promo" && !isPromo(p)) return false;
+    // Products on promotion live in their own page (/store?c=promo), not in the other lists.
+    if ((f.category === "promo") !== isPromo(p)) return false;
     // Colour and size must be in stock together: "red, 3-4 ans" needs a red piece in a 3-4 ans size.
     if ((age || f.color != null) && !p.inStock?.some((v) => fitsAge(v, age) && (f.color == null || familyOf.get(v.colorId) === f.color))) return false;
     if (f.cat != null && !p.categoryIds?.includes(f.cat)) return false;

@@ -80,9 +80,31 @@ export interface SizeMeasurement {
   shirtLength: number | null;
   sleeveLength: number | null;
   pantsLength: number | null;
+  chestWidth: number | null;
+}
+
+/** A suggestion on a product page: another product, a text, and an optional discount on it. */
+export interface ProductOffer {
+  id: number;
+  linkedProductId: number;
+  textFr: string;
+  textAr: string;
+  discountType: 'percent' | 'amount' | null;
+  discountValue: number | null;
+  linked: { id: number; name: string; sellingPrice: number; oldPrice: number | null; imagePath: string | null };
+}
+
+/** What is sent to save an offer. The order of the list is the order shown. */
+export interface OfferInput {
+  linkedProductId: number;
+  textFr: string;
+  textAr: string;
+  discountType: 'percent' | 'amount' | null;
+  discountValue: number | null;
 }
 
 export interface ProductDetail extends ProductBase {
+  offers: ProductOffer[];
   variants: Variant[];
   images: ProductImage[];
   measurements: SizeMeasurement[];
@@ -103,6 +125,7 @@ export interface ProductInput {
   gender: Gender;
   isVisible: boolean;
   categoryIds?: number[];
+  offers?: OfferInput[];
 }
 
 export interface UploadLink {

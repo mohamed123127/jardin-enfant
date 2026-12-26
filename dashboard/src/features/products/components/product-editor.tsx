@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { Boxes, Check, CheckCircle2, DollarSign, FileText, ImageIcon, Layers, Package, Ruler, X } from 'lucide-react';
+import { Boxes, Check, CheckCircle2, DollarSign, FileText, Gift, ImageIcon, Layers, Package, Ruler, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { errorMessage } from '@/lib/api-client';
@@ -14,10 +14,11 @@ import { useCreateFullProduct, useSaveProductChanges } from '../hooks/use-produc
 import { clearProductDraft, saveProductDraft, type ProductDraft } from '../services/product-draft';
 import { DraftImages, type DraftImage } from './draft-images';
 import { DraftVariants, type DraftVariant } from './draft-variants';
-import { DraftMeasurements, measuresOf, measuresValid, measurementsToSave, type DraftMeasures } from './draft-measurements';
+import { DraftMeasurements, isDressCategory, measuresOf, measuresValid, measurementsToSave, type DraftMeasures } from './draft-measurements';
+import { DraftOffers, offersOf, offersProblem, offersToSave, type DraftOffer } from './draft-offers';
 import { EMPTY_PRICING, PricingSection, pricingFromSettings, purchasePriceOf, type PricingState } from './pricing-section';
 
-type Section = 'basic' | 'media' | 'pricing' | 'variants' | 'measures';
+type Section = 'basic' | 'media' | 'pricing' | 'variants' | 'measures' | 'offers';
 
 /** The editor puts its close handler here. Escape and the backdrop of the modal call it. */
 export type CloseGuard = MutableRefObject<(() => void) | null>;
@@ -77,6 +78,7 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
   const [pricingEdit, setPricingEdit] = useState<PricingState | null>(restored?.draft.pricing ?? null);
   const pricing = pricingEdit ?? (product ? pricingOf(product) : defaults ? pricingFromSettings(defaults) : EMPTY_PRICING);
   const [measures, setMeasures] = useState<DraftMeasures>(() => restored?.draft.measures ?? measuresOf(product?.measurements ?? []));
+  const [offers, setOffers] = useState<DraftOffer[]>(() => restored?.draft.offers ?? offersOf(product?.offers ?? []));
   const [variants, setVariants] = useState<DraftVariant[]>(
     () =>
       product?.variants.map((v) => ({
@@ -117,7 +119,7 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
   }, []);
 
   // A new product with changes asks before it closes. Compared with what the form started from.
-  const formKey = JSON.stringify([name, description, gender, categoryIds, isVisible, pricingEdit, measures, variants, images.map((i) => [i.key, i.colorId, i.isMain])]);
+  const formKey = JSON.stringify([name, description, gender, categoryIds, isVisible, pricingEdit, measures, offers, variants, images.map((i) => [i.key, i.colorId, i.isMain])]);
   const [startKey] = useState(formKey);
   const dirty = !product && formKey !== startKey;
   const [confirming, setConfirming] = useState(false);
@@ -147,6 +149,7 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
       isVisible,
       pricing: pricingEdit,
       measures,
+      offers,
       variants,
       images: images.flatMap((i) => (i.file ? [{ key: i.key, file: i.file, name: i.file.name, type: i.file.type, colorId: i.colorId, isMain: i.isMain }] : [])),
     });
@@ -180,6 +183,8 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
   const problems: Partial<Record<Section, string>> = {};
   if (!name.trim()) problems.basic = 'Name is required';
   if (!measuresValid(measures, sizeIds)) problems.measures = 'Measurements are whole numbers of cm, from 1 to 300';
+  const offersError = offersProblem(offers, product?.id);
+  if (offersError) problems.offers = offersError;
   if (sellingPrice <= 0) problems.pricing = 'Selling price is required';
   else if (oldPrice != null && oldPrice <= sellingPrice) problems.pricing = 'Old price must be higher than the selling price';
 
@@ -191,7 +196,7 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
       setError(problems[first] ?? null);
       return;
     }
-    const fields = { name: name.trim(), description: description.trim(), purchasePrice, sellingPrice, oldPrice, gender, isVisible, categoryIds };
+    const fields = { name: name.trim(), description: description.trim(), purchasePrice, sellingPrice, oldPrice, gender, isVisible, categoryIds, offers: offersToSave(offers) };
     const measurements = measurementsToSave(measures, sizeIds);
     const removed = product
       ? product.variants.filter((o) => !variants.some((v) => v.id === o.id)).length
@@ -240,6 +245,7 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
     { id: 'pricing', label: 'Pricing & Margin', icon: DollarSign, done: !problems.pricing },
     { id: 'variants', label: 'Variants & Stock', icon: Layers, done: variants.length > 0 },
     { id: 'measures', label: 'Measurements', icon: Ruler, done: !problems.measures && measurementsToSave(measures, sizeIds).length > 0 },
+    { id: 'offers', label: 'Offers', icon: Gift, done: !problems.offers && offers.length > 0 },
   ];
 
   return (
@@ -353,7 +359,8 @@ export function ProductEditor({ closeRef, restored: restoredDraft, onDiscardDraf
             {section === 'media' && <DraftImages colors={imageColors} images={images} onChange={setImages} />}
             {section === 'pricing' && <PricingSection key={defaults ? 'defaults' : 'none'} state={pricing} onChange={setPricingEdit} defaults={defaults} />}
             {section === 'variants' && <DraftVariants colors={colors} sizes={sizes} variants={variants} onChange={setVariants} />}
-            {section === 'measures' && <DraftMeasurements sizes={sizes} sizeIds={sizeIds} measures={measures} onChange={setMeasures} />}
+            {section === 'offers' && <DraftOffers offers={offers} onChange={setOffers} ownId={product?.id} />}
+            {section === 'measures' && <DraftMeasurements sizes={sizes} sizeIds={sizeIds} measures={measures} onChange={setMeasures} isDress={categories.some((c) => categoryIds.includes(c.id) && isDressCategory(c))} />}
           </div>
         </div>
       </div>

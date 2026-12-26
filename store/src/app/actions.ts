@@ -32,6 +32,27 @@ export async function checkStock(
   }
 }
 
+export interface CartQuote {
+  /** What the offer discounts take off the whole cart. */
+  savings: number;
+  /** The priced lines: a discounted piece is a line of its own, with its full price in `oldPrice`. */
+  lines: { variantId: number; unitPrice: number; oldPrice: number | null; quantity: number }[];
+}
+
+/** The cart's prices once the offer discounts are in. Null when the backend cannot answer: the cart is then shown at full price. */
+export async function quoteCart(items: { variantId: number; quantity: number }[]): Promise<CartQuote | null> {
+  if (items.length === 0) return { savings: 0, lines: [] };
+  try {
+    return await api<CartQuote>("/orders/quote", {
+      method: "POST",
+      clientIp: await clientIp(),
+      body: JSON.stringify({ items }),
+    });
+  } catch {
+    return null;
+  }
+}
+
 export type GeoResult<T> = { ok: true; data: T[] } | { ok: false };
 
 async function geo<T>(wilayaId: number, resource: "communes" | "stop-desks"): Promise<GeoResult<T>> {

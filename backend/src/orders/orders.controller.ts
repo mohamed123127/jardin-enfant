@@ -7,10 +7,12 @@ import {
   createOrderSchema,
   orderListQuerySchema,
   publicIdSchema,
+  quoteSchema,
   updateOrderSchema,
   updateOrderStatusSchema,
   type CreateOrderDto,
   type OrderListQuery,
+  type QuoteDto,
   type UpdateOrderDto,
   type UpdateOrderStatusDto,
 } from './orders.schema.js';
@@ -31,6 +33,14 @@ export class OrdersController {
   @Get('track/:publicId')
   track(@Param('publicId', { schema: publicIdSchema }) publicId: string) {
     return this.orders.track(publicId);
+  }
+
+  // The cart's prices with the offer discounts, before the order exists.
+  @Public()
+  @Throttle(LIMITS.stockCheck)
+  @Post('quote')
+  quote(@Body({ schema: quoteSchema }) dto: QuoteDto) {
+    return this.orders.quote(dto.items);
   }
 
   @Get(':id')

@@ -45,6 +45,7 @@ export const checkout = {
     unreachable: "Impossible de vérifier le code. Réessayez.",
     unapplied: "Appuyez sur « Appliquer » pour utiliser votre code, ou retirez-le.",
   },
+  offerDiscount: "Offre",
   discount: "Bon de réduction",
   fieldErrors: {
     customerName: "Indiquez votre nom et prénom.",

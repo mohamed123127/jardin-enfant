@@ -7,6 +7,8 @@ import { Price } from "./Price";
 
 export interface Totals {
   subtotal: number;
+  /** What offers took off the cart. */
+  offerSavings: number;
   discount: number;
   /** Null until a wilaya and a delivery mode are chosen. */
   fee: number | null;
@@ -24,7 +26,7 @@ type Props = {
 } & Pick<ReturnType<typeof useLang>, "lang" | "t">;
 
 export function CheckoutSummary({ items, count, totals, stock, lang, t }: Props) {
-  const { subtotal, discount, fee, total, amountToFree, coupon, nextCoupon } = totals;
+  const { subtotal, offerSavings, discount, fee, total, amountToFree, coupon, nextCoupon } = totals;
   return (
     <aside className="space-y-4 lg:sticky lg:top-24">
       <div className="rounded-[28px] bg-white p-6 shadow-md ring-1 ring-black/5">
@@ -49,6 +51,12 @@ export function CheckoutSummary({ items, count, totals, stock, lang, t }: Props)
         </ul>
         <dl className="mt-5 space-y-2 border-t border-black/5 pt-4 text-sm text-neutral-600">
           <div className="flex justify-between"><dt>{t.subtotal}</dt><dd><Price value={subtotal} className="text-sm text-foreground" /></dd></div>
+          {offerSavings > 0 && (
+            <div className="flex justify-between text-ok">
+              <dt>{t.offerDiscount}</dt>
+              <dd dir="ltr" className="font-bold">− <Price value={offerSavings} className="text-sm" /></dd>
+            </div>
+          )}
           {discount > 0 && (
             <div className="flex justify-between text-ok">
               <dt>{t.discount}</dt>

@@ -15,6 +15,7 @@ import { comingSoon } from "./coming-soon";
 import { checkout } from "./checkout";
 import { order } from "./order";
 import { unsubscribe } from "./unsubscribe";
+import { faq } from "./faq";
 
 export const ar = {
   ...nav,
@@ -34,4 +35,5 @@ export const ar = {
   ...checkout,
   ...order,
   ...unsubscribe,
+  ...faq,
 };

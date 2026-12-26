@@ -14,7 +14,7 @@ type Props = {
   onChange: (patch: Partial<Filters>) => void;
 };
 
-const CATEGORY_LABEL = { girl: "navGirls", boy: "navBoys", new: "navNew", promo: "navPromo" } as const;
+const CATEGORY_LABEL = { girl: "navGirls", boy: "navBoys", new: "navNew" } as const;
 
 export function FilterSidebar({ filters, colors, kinds, priceBounds, onChange }: Props) {
   const { t, lang } = useLang();
@@ -23,7 +23,7 @@ export function FilterSidebar({ filters, colors, kinds, priceBounds, onChange }:
     <div className="space-y-4">
       <Card title={t.filterCategories} icon={<GridIcon />}>
         <ul>
-          {CATEGORIES.map((c: Category) => (
+          {CATEGORIES.filter((c: Category) => c !== "promo").map((c: Category) => (
             <li key={c} className="border-b border-eid-line last:border-0">
               <button
                 type="button"
@@ -37,31 +37,25 @@ export function FilterSidebar({ filters, colors, kinds, priceBounds, onChange }:
               </button>
             </li>
           ))}
-        </ul>
-      </Card>
-
-      {kinds.length > 0 && (
-        <Card title={t.filterType} icon={<ShirtIcon />}>
-          <div className="flex flex-wrap gap-2 pt-1">
-            {kinds.map((k) => {
-              const on = filters.cat === k.id;
-              return (
+          {kinds.map((k) => {
+            const on = filters.cat === k.id;
+            return (
+              <li key={`cat-${k.id}`} className="border-b border-eid-line last:border-0">
                 <button
-                  key={k.id}
                   type="button"
                   aria-pressed={on}
                   onClick={() => onChange({ cat: on ? null : k.id })}
-                  className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
-                    on ? "bg-eid-green text-white shadow-sm shadow-eid-green/30" : "bg-white text-eid-ink ring-1 ring-eid-line hover:ring-eid-olive"
-                  }`}
+                  className={`flex w-full items-center gap-2.5 py-2.5 text-[13px] ${on ? "font-bold text-eid-green" : "text-eid-ink"}`}
                 >
-                  {lang === "ar" ? k.nameAr : k.nameFr}
+                  <span className={`h-3.5 w-3.5 rounded-full border-2 ${on ? "border-eid-green bg-eid-gold" : "border-eid-gold"}`} />
+                  <span className="flex-1 text-start">{lang === "ar" ? k.nameAr : k.nameFr}</span>
+                  <span aria-hidden className="text-eid-muted rtl:-scale-x-100">›</span>
                 </button>
-              );
-            })}
-          </div>
-        </Card>
-      )}
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
 
       <Card title={t.filterSize} icon={<ShirtIcon />}>
         <div className="flex flex-wrap gap-2 pt-1">

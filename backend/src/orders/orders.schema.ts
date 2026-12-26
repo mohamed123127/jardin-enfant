@@ -30,6 +30,19 @@ const trackingSchema = z.strictObject({
   sourceUrl: text(1000).optional(),
 });
 
+/** A cart, to price with the offer discounts. */
+export const quoteSchema = z.strictObject({
+  items: z
+    .array(
+      z.strictObject({
+        variantId: z.number().int().positive(),
+        quantity: z.number().int().positive().max(100),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+
 export const createOrderSchema = z
   .strictObject({
     requestId: z.uuid(),
@@ -89,3 +102,5 @@ export type CreateOrderDto = z.infer<typeof createOrderSchema>;
 export type UpdateOrderDto = z.infer<typeof updateOrderSchema>;
 export type UpdateOrderStatusDto = z.infer<typeof updateOrderStatusSchema>;
 export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
+
+export type QuoteDto = z.infer<typeof quoteSchema>;

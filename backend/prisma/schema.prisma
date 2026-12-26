@@ -101,10 +101,12 @@ model Product {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  variants Variant[]
-  images   Image[]
-  measures SizeMeasure[]
-  categories ProductCategory[]
+  variants     Variant[]
+  images       Image[]
+  measures     SizeMeasure[]
+  categories   ProductCategory[]
+  offers       ProductOffer[]    @relation("ProductOffers")
+  linkedOffers ProductOffer[]    @relation("LinkedOffers")
 
   @@index([createdAt, id])
   @@map("products")
@@ -345,6 +347,7 @@ model SizeMeasure {
   shirtLength  Float?
   sleeveLength Float?
   pantsLength  Float?
+  chestWidth   Float?
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   size    Size    @relation(fields: [sizeId], references: [id], onDelete: Restrict)
@@ -389,13 +392,13 @@ model NotifyEvent {
 /// Every email left on the coming-soon page. Kept even when no event is open,
 /// and added to each new event, so nobody is lost.
 model NotifySubscriber {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
+  id               Int       @id @default(autoincrement())
+  email            String    @unique
   /// Secret in the unsubscribe link of every email. Never the email itself.
-  unsubscribeToken String   @unique @default(dbgenerated("replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')"))
-  isSubscribed     Boolean  @default(true)
+  unsubscribeToken String    @unique @default(dbgenerated("replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')"))
+  isSubscribed     Boolean   @default(true)
   unsubscribedAt   DateTime?
-  createdAt DateTime @default(now())
+  createdAt        DateTime  @default(now())
 
   @@map("notify_subscribers")
 }
@@ -415,4 +418,30 @@ model NotifySignup {
   @@unique([eventId, email])
   @@index([eventId, status])
   @@map("notify_signups")
+}
+
+enum OfferDiscountType {
+  percent
+  amount
+}
+
+/// A suggestion on a product page: "buy this other product with it", with an optional discount on that product.
+model ProductOffer {
+  id              Int                @id @default(autoincrement())
+  productId       Int
+  linkedProductId Int
+  textFr          String
+  textAr          String
+  /// Null: a suggestion only, no discount.
+  discountType    OfferDiscountType?
+  /// Percent (1-99) or DA, matching discountType.
+  discountValue   Int?
+  position        Int
+
+  product Product @relation("ProductOffers", fields: [productId], references: [id], onDelete: Cascade)
+  linked  Product @relation("LinkedOffers", fields: [linkedProductId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([linkedProductId])
+  @@map("product_offers")
 }

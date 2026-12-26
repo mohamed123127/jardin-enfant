@@ -19,6 +19,19 @@ export const productListQuerySchema = paginationQuerySchema.extend({
     .enum(['true', 'false'])
     .transform((value) => value === 'true')
     .optional(),
+  /** Part of the name, or the barcode. */
+  q: z.string().trim().max(100).optional(),
+  categoryId: z.coerce.number().int().min(1).optional(),
+  gender: z.enum(['boy', 'girl', 'unisex']).optional(),
+  /** in: something can be bought. out: sold out. */
+  stock: z.enum(['in', 'out']).optional(),
+  promo: z
+    .enum(['true', 'false'])
+    .transform((value) => value === 'true')
+    .optional(),
+  sort: z
+    .enum(['newest', 'oldest', 'price_asc', 'price_desc', 'name_asc', 'name_desc'])
+    .default('newest'),
 });
 
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;

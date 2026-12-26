@@ -1,5 +1,6 @@
 import type { Gender } from '@/lib/types';
 import type { DraftImage } from '../components/draft-images';
+import type { DraftOffer } from '../components/draft-offers';
 import type { DraftMeasures } from '../components/draft-measurements';
 import type { PricingState } from '../components/pricing-section';
 import type { DraftVariant } from '../components/draft-variants';
@@ -11,6 +12,7 @@ export interface ProductDraft {
   gender: Gender;
   isVisible: boolean;
   categoryIds?: number[];
+  offers?: DraftOffer[];
   /** null: the admin never touched pricing, so it follows the shared defaults. */
   pricing: PricingState | null;
   measures: DraftMeasures;

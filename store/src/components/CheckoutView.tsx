@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useReducer, useRef, type FormEvent, type ReactNode } from "react";
-import { checkCoupon, checkStock, getCommunes, getStopDesks, placeOrder } from "@/app/actions";
+import { useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { checkCoupon, checkStock, getCommunes, getStopDesks, placeOrder, quoteCart, type CartQuote } from "@/app/actions";
 import { useCart } from "@/lib/cart";
 import {
   errorsFromPaths,
@@ -98,17 +98,38 @@ export function CheckoutView({ wilayas, couponsEarning }: { wilayas: DeliveryWil
     el?.querySelector<HTMLElement>("input, select, button")?.focus({ preventScroll: true });
   }, [state.errorRound]);
 
+  // The offer discounts, from the backend, which charges the same prices. Until it answers the cart is at full price.
+  const quoteKey = items.map((i) => `${i.variantId}:${i.quantity}`).join(",");
+  const [quote, setQuote] = useState<{ key: string; value: CartQuote } | null>(null);
+  useEffect(() => {
+    if (items.length === 0) return;
+    let current = true;
+    quoteCart(items.map((i) => ({ variantId: i.variantId, quantity: i.quantity }))).then((value) => {
+      if (current && value) setQuote({ key: quoteKey, value });
+    });
+    return () => {
+      current = false;
+    };
+  }, [items, quoteKey]);
+  const offers = quote?.key === quoteKey ? quote.value : null;
+  const offerSavings = offers?.savings ?? 0;
+
   const wilaya = wilayas?.find((w) => w.id === state.wilayaId) ?? null;
   const modes = wilaya ? offeredModes(wilaya) : [];
   const couponValue = state.coupon.status === "applied" ? state.coupon.value : 0;
   // A coupon only pays for clothes: what it has above their price is lost.
-  const discount = Math.min(couponValue, subtotal);
-  const paid = subtotal - discount;
+  const afterOffers = subtotal - offerSavings;
+  const discount = Math.min(couponValue, afterOffers);
+  const paid = afterOffers - discount;
   const fee = wilaya && state.deliveryType ? deliveryFee(paid, wilaya, state.deliveryType) : null;
   // An order that uses a coupon earns none.
-  const pieces = couponValue ? 0 : fullPricePieces(items);
+  // A piece discounted by an offer counts as a promo piece, like the backend does.
+  const pieces = couponValue
+    ? 0
+    : fullPricePieces(offers ? offers.lines.map((l) => ({ price: l.unitPrice, oldPrice: l.oldPrice, quantity: l.quantity })) : items);
   const totals = {
     subtotal,
+    offerSavings,
     discount,
     fee,
     total: paid + (fee ?? 0),
@@ -423,7 +444,7 @@ export function CheckoutView({ wilayas, couponsEarning }: { wilayas: DeliveryWil
           <CouponField
             input={state.couponInput}
             coupon={state.coupon}
-            subtotal={subtotal}
+            subtotal={afterOffers}
             onType={(value) => dispatch({ type: "typeCoupon", value })}
             onApply={applyCoupon}
             onRemove={() => dispatch({ type: "removeCoupon" })}

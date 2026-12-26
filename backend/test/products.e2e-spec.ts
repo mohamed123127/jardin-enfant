@@ -233,6 +233,16 @@ describe('Products (e2e)', () => {
       expect((await http().get('/products/1').expect(200)).body.measurements).toEqual([]);
     });
 
+    it('saves the chest width of a dress', async () => {
+      const res = await http()
+        .patch('/products/1')
+        .send({ measurements: [{ sizeId: size3, chestWidth: 30, sleeveLength: 35, shirtLength: 50 }] })
+        .expect(200);
+      expect(res.body.measurements).toEqual([
+        { sizeId: size3, shirtLength: 50, sleeveLength: 35, pantsLength: null, chestWidth: 30 },
+      ]);
+    });
+
     it('saves them on update, in size order, for admins and visitors', async () => {
       const res = await http()
         .patch('/products/1')
@@ -244,8 +254,8 @@ describe('Products (e2e)', () => {
         })
         .expect(200);
       const expected = [
-        { sizeId: size3, shirtLength: 38, sleeveLength: null, pantsLength: null },
-        { sizeId: size10, shirtLength: 52, sleeveLength: 40, pantsLength: 70 },
+        { sizeId: size3, shirtLength: 38, sleeveLength: null, pantsLength: null, chestWidth: null },
+        { sizeId: size10, shirtLength: 52, sleeveLength: 40, pantsLength: 70, chestWidth: null },
       ];
       expect(res.body.measurements).toEqual(expected);
       expect((await http().get('/products/1').expect(200)).body.measurements).toEqual(expected);
@@ -261,7 +271,7 @@ describe('Products (e2e)', () => {
         .send({ measurements: [{ sizeId: size10, pantsLength: 66 }, { sizeId: size3 }] })
         .expect(200);
       expect(res.body.measurements).toEqual([
-        { sizeId: size10, shirtLength: null, sleeveLength: null, pantsLength: 66 },
+        { sizeId: size10, shirtLength: null, sleeveLength: null, pantsLength: 66, chestWidth: null },
       ]);
       const cleared = await http().patch('/products/1').send({ measurements: [] }).expect(200);
       expect(cleared.body.measurements).toEqual([]);
@@ -297,6 +307,7 @@ describe('Products (e2e)', () => {
         [{ sizeId: size3, shirtLength: 0 }],
         [{ sizeId: size3, shirtLength: 301 }],
         [{ sizeId: size3, sleeveLength: 10.55 }],
+        [{ sizeId: size3, chestWidth: 301 }],
       ]) {
         await http().patch('/products/1').send({ measurements }).expect(400);
       }
@@ -310,7 +321,7 @@ describe('Products (e2e)', () => {
       const variant = await prisma.variant.findFirstOrThrow({ where: { sizeId: size3 } });
       await http().delete(`/products/1/variants/${variant.id}`).expect(204);
       expect((await http().get('/products/1').expect(200)).body.measurements).toEqual([
-        { sizeId: size10, shirtLength: 52, sleeveLength: null, pantsLength: null },
+        { sizeId: size10, shirtLength: 52, sleeveLength: null, pantsLength: null, chestWidth: null },
       ]);
       await http().delete('/products/1').expect(204);
       expect(await prisma.sizeMeasure.count()).toBe(0);
@@ -460,6 +471,49 @@ describe('Products (e2e)', () => {
         .expect(201);
       const res = await http().get('/products').expect(200);
       expect(res.body.data).toHaveLength(1);
+    });
+
+    describe('filters and sorting', () => {
+      async function make(data: Record<string, unknown>) {
+        const res = await http()
+          .post('/products')
+          .send({ ...body, ...data })
+          .expect(201);
+        return res.body.id as number;
+      }
+      const names = (res: { body: { data: { name: string }[] } }) =>
+        res.body.data.map((p) => p.name);
+
+      it('filters by name or barcode, gender, promo and stock', async () => {
+        const a = await make({ name: 'Blue Shirt', sellingPrice: 2000, gender: 'boy' });
+        await make({ name: 'Red Dress', sellingPrice: 1000, oldPrice: 1500, gender: 'girl' });
+        await seedVariant(a, { name: 3, unitName: 'years' }, 1);
+        const search = (qs: string) => http().get(`/products?${qs}`).expect(200);
+
+        expect(names(await search('q=dress'))).toEqual(['Red Dress']);
+        const barcode = (await prisma.product.findUniqueOrThrow({ where: { id: a } })).barcode;
+        expect(names(await search(`q=${barcode}`))).toEqual(['Blue Shirt']);
+        expect(names(await search('gender=girl'))).toEqual(['Red Dress']);
+        expect(names(await search('promo=true'))).toEqual(['Red Dress']);
+        expect(names(await search('promo=false'))).toEqual(['Blue Shirt']);
+        expect(names(await search('stock=in'))).toEqual(['Blue Shirt']);
+        expect(names(await search('stock=out'))).toEqual(['Red Dress']);
+        expect((await search('stock=in&q=dress')).body.meta.total).toBe(0);
+      });
+
+      it('filters by category and sorts', async () => {
+        const cat = await prisma.category.create({ data: { nameFr: 'Robes', nameAr: 'فساتين' } });
+        await make({ name: 'B', sellingPrice: 2000, categoryIds: [cat.id] });
+        await make({ name: 'A', sellingPrice: 1000 });
+        const get = (qs: string) => http().get(`/products?${qs}`).expect(200);
+
+        expect(names(await get(`categoryId=${cat.id}`))).toEqual(['B']);
+        expect(names(await get('sort=price_asc'))).toEqual(['A', 'B']);
+        expect(names(await get('sort=price_desc'))).toEqual(['B', 'A']);
+        expect(names(await get('sort=name_asc'))).toEqual(['A', 'B']);
+        expect(names(await get('sort=oldest'))).toEqual(['B', 'A']);
+        await http().get('/products?sort=cost').expect(400);
+      });
     });
   });
 });

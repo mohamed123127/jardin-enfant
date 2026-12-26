@@ -30,6 +30,7 @@ export const sizeMeasureSchema = z.strictObject({
   shirtLength: length,
   sleeveLength: length,
   pantsLength: length,
+  chestWidth: length,
 });
 
 export const measurementsSchema = z
@@ -40,12 +41,38 @@ export const measurementsSchema = z
     'A size can only be listed once',
   );
 
+/** One suggestion on a product page: another product, a text, and an optional discount on it. */
+export const offerSchema = z
+  .strictObject({
+    linkedProductId: z.number().int().positive(),
+    textFr: text.max(200),
+    textAr: text.max(200),
+    discountType: z.enum(['percent', 'amount']).nullable().optional(),
+    discountValue: z.number().int().positive().nullable().optional(),
+  })
+  .superRefine((o, ctx) => {
+    if (o.discountType == null) {
+      if (o.discountValue != null) {
+        ctx.addIssue({ code: 'custom', path: ['discountType'], message: 'Choose percent or amount' });
+      }
+      return;
+    }
+    if (o.discountValue == null) {
+      ctx.addIssue({ code: 'custom', path: ['discountValue'], message: 'Enter the discount' });
+    } else if (o.discountType === 'percent' && o.discountValue > 99) {
+      ctx.addIssue({ code: 'custom', path: ['discountValue'], message: 'A percent is from 1 to 99' });
+    }
+  });
+
+export const offersSchema = z.array(offerSchema).max(20);
+
 const productFields = z.strictObject({
   name: text.max(200),
   // Optional: a missing or blank description is stored as an empty string.
   description: z.string().trim(),
   measurements: measurementsSchema,
   categoryIds: z.array(z.number().int().positive()).max(50),
+  offers: offersSchema,
   purchasePrice: price,
   sellingPrice: price,
   oldPrice: price.nullable(),
@@ -54,7 +81,7 @@ const productFields = z.strictObject({
 });
 
 export const createProductSchema = productFields
-  .partial({ description: true, oldPrice: true, isVisible: true, measurements: true, categoryIds: true })
+  .partial({ description: true, oldPrice: true, isVisible: true, measurements: true, categoryIds: true, offers: true })
   .refine(oldPriceIsHigher, {
     message: OLD_PRICE_MESSAGE,
     path: ['oldPrice'],
@@ -64,6 +91,7 @@ export const updateProductSchema = productFields
   .partial()
   .refine((value) => Object.keys(value).length > 0, 'Send at least one field');
 
+export type OfferDto = z.infer<typeof offerSchema>;
 export type SizeMeasureDto = z.infer<typeof sizeMeasureSchema>;
 export type CreateProductDto = z.infer<typeof createProductSchema>;
 export type UpdateProductDto = z.infer<typeof updateProductSchema>;

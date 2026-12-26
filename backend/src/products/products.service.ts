@@ -17,6 +17,7 @@ import {
   OLD_PRICE_MESSAGE,
   oldPriceIsHigher,
   type CreateProductDto,
+  type OfferDto,
   type SizeMeasureDto,
   type UpdateProductDto,
 } from './products.schema.js';
@@ -63,6 +64,28 @@ const detailSelect = {
     select: { id: true, path: true, colorId: true, isMain: true },
   },
   categories: { select: { categoryId: true } },
+  offers: {
+    orderBy: { position: 'asc' },
+    select: {
+      id: true,
+      linkedProductId: true,
+      textFr: true,
+      textAr: true,
+      discountType: true,
+      discountValue: true,
+      linked: {
+        select: {
+          id: true,
+          name: true,
+          sellingPrice: true,
+          oldPrice: true,
+          isVisible: true,
+          images: { where: { isMain: true }, select: { path: true }, take: 1 },
+          variants: { select: { stock: true } },
+        },
+      },
+    },
+  },
   measures: {
     orderBy: { size: { order: 'asc' } },
     select: {
@@ -70,6 +93,7 @@ const detailSelect = {
       shirtLength: true,
       sleeveLength: true,
       pantsLength: true,
+      chestWidth: true,
     },
   },
 } satisfies Prisma.ProductSelect;
@@ -82,15 +106,41 @@ export class ProductsService {
   ) {}
 
   async findAll(query: ProductListQuery) {
-    const where: Prisma.ProductWhereInput =
-      query.visible === undefined ? {} : { isVisible: query.visible };
+    const and: Prisma.ProductWhereInput[] = [];
+    if (query.visible !== undefined) and.push({ isVisible: query.visible });
+    if (query.q) {
+      const barcode = /^\d{1,9}$/.test(query.q) ? Number(query.q) : null;
+      and.push({
+        OR: [
+          { name: { contains: query.q, mode: 'insensitive' } },
+          ...(barcode === null ? [] : [{ barcode }]),
+        ],
+      });
+    }
+    if (query.categoryId) {
+      and.push({ categories: { some: { categoryId: query.categoryId } } });
+    }
+    if (query.gender) and.push({ gender: query.gender });
+    if (query.stock === 'in') and.push({ variants: { some: { stock: { gt: 0 } } } });
+    if (query.stock === 'out') and.push({ variants: { none: { stock: { gt: 0 } } } });
+    if (query.promo === true) and.push({ oldPrice: { not: null } });
+    if (query.promo === false) and.push({ oldPrice: null });
+    const where: Prisma.ProductWhereInput = and.length ? { AND: and } : {};
+    const orderBy = ({
+      newest: [{ createdAt: 'desc' }],
+      oldest: [{ createdAt: 'asc' }],
+      price_asc: [{ sellingPrice: 'asc' }],
+      price_desc: [{ sellingPrice: 'desc' }],
+      name_asc: [{ name: 'asc' }],
+      name_desc: [{ name: 'desc' }],
+    } satisfies Record<string, Prisma.ProductOrderByWithRelationInput[]>)[query.sort];
     const [total, rows] = await this.prisma.$transaction([
       this.prisma.product.count({ where }),
       this.prisma.product.findMany({
         where,
         ...toSkipTake(query),
-        // Newest first. The id breaks ties so pages never overlap.
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        // The id breaks ties so pages never overlap.
+        orderBy: [...orderBy, { id: query.sort === 'oldest' ? 'asc' : 'desc' }],
         select: listSelect,
       }),
     ]);
@@ -122,9 +172,26 @@ export class ProductsService {
     if (!row || (visibleOnly && !row.isVisible)) {
       throw new NotFoundException(`Product ${id} not found`);
     }
-    const { variants, measures, categories, ...product } = row;
+    const { variants, measures, categories, offers, ...product } = row;
     return {
       ...product,
+      offers: offers.flatMap(({ linked, ...offer }) => {
+        const inStock = linked.variants.some((v) => v.stock > 0);
+        // Visitors only see offers they can act on.
+        if (visibleOnly && (!linked.isVisible || !inStock)) return [];
+        return [
+          {
+            ...offer,
+            linked: {
+              id: linked.id,
+              name: linked.name,
+              sellingPrice: linked.sellingPrice,
+              oldPrice: linked.oldPrice,
+              imagePath: linked.images[0]?.path ?? null,
+            },
+          },
+        ];
+      }),
       categoryIds: categories.map((c) => c.categoryId),
       measurements: measures,
       ageRange: ageRange(variants.map((v) => v.size)),
@@ -132,7 +199,7 @@ export class ProductsService {
     };
   }
 
-  async create({ measurements, categoryIds, ...dto }: CreateProductDto) {
+  async create({ measurements, categoryIds, offers, ...dto }: CreateProductDto) {
     // Take the next id first: the barcode is computed from it.
     const [{ id }] = await this.prisma.$queryRaw<{ id: number }[]>`
       SELECT nextval(pg_get_serial_sequence('"products"', 'id'))::int AS id`;
@@ -148,11 +215,12 @@ export class ProductsService {
       });
       await this.replaceMeasurements(tx, id, measurements);
       await this.replaceCategories(tx, id, categoryIds);
+      await this.replaceOffers(tx, id, offers);
     });
     return this.findOne(id);
   }
 
-  async update(id: number, { measurements, categoryIds, ...dto }: UpdateProductDto) {
+  async update(id: number, { measurements, categoryIds, offers, ...dto }: UpdateProductDto) {
     if (dto.oldPrice !== undefined || dto.sellingPrice !== undefined) {
       const current = await this.prisma.product.findUnique({
         where: { id },
@@ -168,8 +236,47 @@ export class ProductsService {
       await tx.product.update({ where: { id }, data: dto });
       await this.replaceMeasurements(tx, id, measurements);
       await this.replaceCategories(tx, id, categoryIds);
+      await this.replaceOffers(tx, id, offers);
     });
     return this.findOne(id);
+  }
+
+  /** Replaces the offers of the product, in the given order. Undefined leaves them alone. */
+  private async replaceOffers(
+    tx: Prisma.TransactionClient,
+    productId: number,
+    offers: OfferDto[] | undefined,
+  ) {
+    if (offers === undefined) return;
+    const found = new Set(
+      (
+        await tx.product.findMany({
+          where: { id: { in: offers.map((o) => o.linkedProductId) } },
+          select: { id: true },
+        })
+      ).map((p) => p.id),
+    );
+    const problems = offers.flatMap((o, i) => {
+      if (o.linkedProductId === productId) {
+        return [{ message: 'A product cannot have an offer on itself', path: ['offers', i, 'linkedProductId'] }];
+      }
+      return found.has(o.linkedProductId)
+        ? []
+        : [{ message: `Product ${o.linkedProductId} does not exist`, path: ['offers', i, 'linkedProductId'] }];
+    });
+    if (problems.length > 0) throw validationException(problems);
+    await tx.productOffer.deleteMany({ where: { productId } });
+    await tx.productOffer.createMany({
+      data: offers.map((o, position) => ({
+        productId,
+        linkedProductId: o.linkedProductId,
+        textFr: o.textFr,
+        textAr: o.textAr,
+        discountType: o.discountType ?? null,
+        discountValue: o.discountType == null ? null : (o.discountValue ?? null),
+        position,
+      })),
+    });
   }
 
   /** Replaces the categories of the product. Undefined leaves them alone. */
@@ -228,7 +335,8 @@ export class ProductsService {
       (m) =>
         m.shirtLength != null ||
         m.sleeveLength != null ||
-        m.pantsLength != null,
+        m.pantsLength != null ||
+        m.chestWidth != null,
     );
     await tx.sizeMeasure.createMany({
       data: filled.map((m) => ({
@@ -237,6 +345,7 @@ export class ProductsService {
         shirtLength: m.shirtLength ?? null,
         sleeveLength: m.sleeveLength ?? null,
         pantsLength: m.pantsLength ?? null,
+        chestWidth: m.chestWidth ?? null,
       })),
     });
   }

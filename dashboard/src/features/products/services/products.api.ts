@@ -10,9 +10,20 @@ import type {
   Variant,
 } from '@/lib/types';
 
+/** Filters and order of the product list. An empty value means no filter. */
+export interface ProductFilters {
+  q?: string;
+  categoryId?: number;
+  gender?: 'boy' | 'girl' | 'unisex';
+  visible?: boolean;
+  stock?: 'in' | 'out';
+  promo?: boolean;
+  sort?: 'newest' | 'oldest' | 'price_asc' | 'price_desc' | 'name_asc' | 'name_desc';
+}
+
 export const productsApi = {
-  list: async (page: number, pageSize: number) =>
-    (await apiClient.get<Page<ProductListItem>>('/products', { params: { page, pageSize } })).data,
+  list: async (page: number, pageSize: number, filters: ProductFilters = {}) =>
+    (await apiClient.get<Page<ProductListItem>>('/products', { params: { page, pageSize, ...filters } })).data,
 
   get: async (id: number) => (await apiClient.get<ProductDetail>(`/products/${id}`)).data,
 
@@ -96,7 +107,7 @@ export interface ProductChanges {
 
 const sortedMeasures = (list: SizeMeasurement[]) =>
   [...list]
-    .map((m) => ({ sizeId: m.sizeId, shirtLength: m.shirtLength, sleeveLength: m.sleeveLength, pantsLength: m.pantsLength }))
+    .map((m) => ({ sizeId: m.sizeId, shirtLength: m.shirtLength, sleeveLength: m.sleeveLength, pantsLength: m.pantsLength, chestWidth: m.chestWidth }))
     .sort((a, b) => a.sizeId - b.sizeId);
 
 /** A failed step after the product exists: the product is kept so the rest can be finished by editing. */

@@ -3,15 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { NAV_AFTER_SHOP, NAV_BEFORE_SHOP, SHOP_MENU } from "@/data/nav";
+import { NAV_AFTER_SHOP, NAV_BEFORE_SHOP, SHOP_MENU_END, SHOP_MENU_START } from "@/data/nav";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
+import type { Category } from "@/lib/types";
 import { Logo } from "./Logo";
 
+type MenuItem = { key: string; href: string; label: string };
 
-export function Header() {
+
+export function Header({ categories = [] }: { categories?: Category[] }) {
   const { count } = useCart();
   const { lang, setLang, t } = useLang();
+  const shopMenu: MenuItem[] = [
+    ...SHOP_MENU_START.map((n) => ({ ...n, label: t[n.key] })),
+    ...categories.map((c) => ({ key: `cat-${c.id}`, href: `/store?cat=${c.id}`, label: lang === "ar" ? c.nameAr : c.nameFr })),
+    ...SHOP_MENU_END.map((n) => ({ ...n, label: t[n.key] })),
+  ];
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
   const [mobileShop, setMobileShop] = useState(false);
@@ -42,7 +50,7 @@ export function Header() {
               <NavLink key={n.key} href={n.href} active={isActive(n.href)}>{t[n.key]}</NavLink>
             ))}
           </div>
-          <ShopDropdown label={t.shop} />
+          <ShopDropdown label={t.shop} items={shopMenu} />
           <div className="flex justify-start gap-6 xl:gap-8">
             {NAV_AFTER_SHOP.map((n) => (
               <NavLink key={n.key} href={n.href} active={isActive(n.href)}>{t[n.key]}</NavLink>
@@ -92,8 +100,8 @@ export function Header() {
           </button>
           {mobileShop && (
             <div className="border-b border-eid-line bg-eid-sand/40 ps-4">
-              {SHOP_MENU.map((n) => (
-                <MobileLink key={n.key} href={n.href} onClick={() => setMenu(false)} last>{t[n.key]}</MobileLink>
+              {shopMenu.map((n) => (
+                <MobileLink key={n.key} href={n.href} onClick={() => setMenu(false)} last>{n.label}</MobileLink>
               ))}
             </div>
           )}
@@ -140,8 +148,7 @@ function Chevron({ open }: { open: boolean }) {
 }
 
 /** Centred "Boutique" menu: opens on hover, click or keyboard focus. */
-function ShopDropdown({ label }: { label: string }) {
-  const { t } = useLang();
+function ShopDropdown({ label, items }: { label: string; items: MenuItem[] }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
@@ -175,7 +182,7 @@ function ShopDropdown({ label }: { label: string }) {
       {open && (
         <div className="absolute start-1/2 top-full z-40 w-56 -translate-x-1/2 pt-2 rtl:translate-x-1/2">
           <ul role="menu" className="overflow-hidden rounded-2xl bg-white py-2 shadow-xl ring-1 ring-eid-line">
-            {SHOP_MENU.map((n, i) => (
+            {items.map((n, i) => (
               <li key={n.key} role="none" className={i === 0 ? "mb-1 border-b border-eid-line pb-1" : ""}>
                 <Link
                   role="menuitem"
@@ -183,7 +190,7 @@ function ShopDropdown({ label }: { label: string }) {
                   href={n.href}
                   className={`block px-5 py-2 text-[13px] hover:bg-eid-sand hover:text-eid-green ${i === 0 ? "font-bold text-eid-green" : "font-medium text-eid-ink"}`}
                 >
-                  {t[n.key]}
+                  {n.label}
                 </Link>
               </li>
             ))}

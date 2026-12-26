@@ -1,13 +1,28 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createFullProduct, productsApi, saveProductChanges, type NewProductDraft, type ProductChanges } from '../services/products.api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { createFullProduct, productsApi, type ProductFilters, saveProductChanges, type NewProductDraft, type ProductChanges } from '../services/products.api';
 import type { ProductDetail, ProductInput } from '@/lib/types';
 
 export const PRODUCTS_KEY = 'products';
 
-export function useProducts(page: number, pageSize: number) {
+export function useProducts(page: number, pageSize: number, filters: ProductFilters = {}) {
   return useQuery({
-    queryKey: [PRODUCTS_KEY, 'list', page, pageSize],
-    queryFn: () => productsApi.list(page, pageSize),
+    queryKey: [PRODUCTS_KEY, 'list', page, pageSize, filters],
+    queryFn: () => productsApi.list(page, pageSize, filters),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Every product, for pickers. The backend gives at most 100 per page, so this reads them page by page. */
+export function useAllProducts() {
+  return useQuery({
+    queryKey: [PRODUCTS_KEY, 'all'],
+    queryFn: async () => {
+      const first = await productsApi.list(1, 100);
+      const rest = await Promise.all(
+        Array.from({ length: Math.max(0, first.meta.totalPages - 1) }, (_, i) => productsApi.list(i + 2, 100)),
+      );
+      return [first, ...rest].flatMap((page) => page.data);
+    },
   });
 }
 

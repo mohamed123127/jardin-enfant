@@ -45,6 +45,7 @@ export const checkout = {
     unreachable: "تعذر التحقق من الرمز. أعد المحاولة.",
     unapplied: "اضغط على «تطبيق» لاستعمال الرمز، أو احذفه.",
   },
+  offerDiscount: "العرض",
   discount: "قسيمة التخفيض",
   fieldErrors: {
     customerName: "أدخل اسمك ولقبك.",

@@ -23,6 +23,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PurchaseReporter } from '../meta/purchase-reporter.js';
 import type { PurchaseTracking } from '../meta/purchase-event.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { applyOffers, type ActiveOffer } from './offers.js';
 import { deliveryFeeFor, MAX_ORDER_TOTAL } from './delivery-fee.js';
 import { OrderShipmentService } from './order-shipment.service.js';
 import { sizeLabel } from '../sizes/size-label.js';
@@ -264,7 +265,9 @@ export class OrdersService {
             quantity,
           };
         });
-        const subtotal = lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
+        // Offer discounts split a line in two: the discounted pieces, then the others.
+        const priced = applyOffers(lines, await activeOffers(tx, lines.map((l) => l.productId)));
+        const subtotal = priced.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
         const coupon = dto.couponCode
           ? await tx.coupon.findUnique({ where: { code: dto.couponCode } })
           : null;
@@ -313,7 +316,7 @@ export class OrdersService {
             couponCode: coupon?.code ?? null,
             deliveryFee,
             total,
-            items: { create: lines },
+            items: { create: priced },
           },
           select: { id: true },
         });
@@ -331,6 +334,32 @@ export class OrdersService {
     await this.runSideEffects(id, desk, dto.tracking);
     // Not `findOne`: the customer must not see the coupon before the parcel reaches them.
     return this.prisma.order.findUniqueOrThrow({ where: { id }, select: detailSelect });
+  }
+
+  /**
+   * The prices of a cart once the offer discounts are in. The store shows these
+   * numbers; `create` charges the same ones. Variants that cannot be bought are left out.
+   */
+  async quote(items: { variantId: number; quantity: number }[]) {
+    const quantities = new Map<number, number>();
+    for (const { variantId, quantity } of items) {
+      quantities.set(variantId, (quantities.get(variantId) ?? 0) + quantity);
+    }
+    const variants = await this.prisma.variant.findMany({
+      where: { id: { in: [...quantities.keys()] }, product: { isVisible: true } },
+      select: { id: true, productId: true, product: { select: { sellingPrice: true, oldPrice: true } } },
+    });
+    const lines = variants.map((v) => ({
+      variantId: v.id,
+      productId: v.productId,
+      unitPrice: v.product.sellingPrice,
+      oldPrice: v.product.oldPrice,
+      quantity: quantities.get(v.id) ?? 0,
+    }));
+    const priced = applyOffers(lines, await activeOffers(this.prisma, lines.map((l) => l.productId)));
+    const sum = (list: { unitPrice: number; quantity: number }[]) =>
+      list.reduce((n, l) => n + l.unitPrice * l.quantity, 0);
+    return { lines: priced, subtotal: sum(priced), savings: sum(lines) - sum(priced) };
   }
 
   async track(publicId: string) {
@@ -510,4 +539,17 @@ export class OrdersService {
       ],
     };
   }
+}
+
+/** The offers between the products of a cart that give a discount. */
+async function activeOffers(
+  db: Pick<PrismaService, 'productOffer'>,
+  productIds: number[],
+): Promise<ActiveOffer[]> {
+  const ids = [...new Set(productIds)];
+  const rows = await db.productOffer.findMany({
+    where: { productId: { in: ids }, linkedProductId: { in: ids }, discountType: { not: null } },
+    select: { id: true, productId: true, linkedProductId: true, discountType: true, discountValue: true },
+  });
+  return rows;
 }

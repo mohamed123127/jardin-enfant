@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Plus, RefreshCw } from 'lucide-react';
 import { useProducts } from '@/features/products/hooks/use-products';
 import { ProductTable } from '@/features/products/components/product-table';
+import { ProductFiltersBar } from '@/features/products/components/product-filters';
+import type { ProductFilters } from '@/features/products/services/products.api';
 import { ProductStats } from '@/features/products/components/product-stats';
 import { ProductModal } from '@/features/products/components/product-modal';
 
@@ -15,7 +17,9 @@ function ProductsContent() {
   const searchParams = useSearchParams();
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isError, refetch } = useProducts(page, PAGE_SIZE);
+  const [filters, setFilters] = useState<ProductFilters>({ sort: 'newest' });
+  const { data, isLoading, isError, refetch } = useProducts(page, PAGE_SIZE, filters);
+  const filtered = Object.entries(filters).some(([k, v]) => k !== 'sort' && v !== undefined && v !== '');
 
   // /products?action=new opens an empty form, /products?edit=12 opens product 12.
   const editParam = Number(searchParams.get('edit'));
@@ -45,6 +49,8 @@ function ProductsContent() {
         </div>
       </div>
 
+      <ProductFiltersBar value={filters} onChange={(f) => { setFilters(f); setPage(1); }} />
+
       {data && <ProductStats products={data.data} total={data.meta.total} />}
 
       {isLoading ? (
@@ -65,6 +71,7 @@ function ProductsContent() {
           meta={data.meta}
           onEdit={(id) => open(`edit=${id}`)}
           onAddNew={() => open('action=new')}
+          filtered={filtered}
           onPageChange={setPage}
         />
       )}

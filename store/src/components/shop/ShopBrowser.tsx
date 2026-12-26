@@ -11,7 +11,6 @@ import {
   parseAge,
   parseCat,
   parseCategory,
-  usedCategories,
   uniqueColors,
   type Filters,
   type Sort,
@@ -35,11 +34,22 @@ export function ShopBrowser({ products, categories }: { products: ProductListIte
     cat: parseCat(params.get("cat"), categories),
   }));
   const [page, setPage] = useState(1);
+  // Picking an entry of the header menu changes only the address: the filters follow it.
+  const [seen, setSeen] = useState(params.toString());
+  if (seen !== params.toString()) {
+    setSeen(params.toString());
+    setFilters((f) => ({
+      ...f,
+      category: parseCategory(params.get("c")),
+      age: parseAge(params.get("age")),
+      cat: parseCat(params.get("cat"), categories),
+    }));
+    setPage(1);
+  }
   const [drawer, setDrawer] = useState(false);
   const [now] = useState(() => Date.now());
 
   const colors = useMemo(() => uniqueColors(products), [products]);
-  const kinds = useMemo(() => usedCategories(products, categories), [products, categories]);
   const bounds = useMemo(() => priceBounds(products), [products]);
   const filtered = useMemo(() => applyFilters(products, filters, now), [products, filters, now]);
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -50,7 +60,7 @@ export function ShopBrowser({ products, categories }: { products: ProductListIte
     setFilters((f) => ({ ...f, ...patch }));
     setPage(1);
   };
-  const sidebar = <FilterSidebar filters={filters} colors={colors} kinds={kinds} priceBounds={bounds} onChange={change} />;
+  const sidebar = <FilterSidebar filters={filters} colors={colors} kinds={categories} priceBounds={bounds} onChange={change} />;
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-4 md:px-8 lg:px-12 mt-8">
