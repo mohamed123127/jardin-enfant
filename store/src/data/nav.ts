@@ -5,6 +5,7 @@ export const NAV_BEFORE_SHOP = [
 ] as const;
 
 export const NAV_AFTER_SHOP = [
+  { key: "navFaq", href: "/faq" },
   { key: "navContact", href: "/#contact" },
 ] as const;
 

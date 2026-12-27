@@ -1,5 +1,4 @@
-import { DELIVERY_WILAYAS, FREE_DELIVERY_FROM } from "@/data/delivery";
-import { formatPriceSpaced as da } from "@/lib/format";
+import { DELIVERY_WILAYAS } from "@/data/delivery";
 
 export const faq = {
   faqEyebrow: "Besoin d'aide ?",
@@ -10,23 +9,24 @@ export const faq = {
   faqSections: [
     {
       id: "order",
-      title: "Commander & payer",
+      title: "Commande et paiement",
       items: [
         {
-          q: "Comment passer commande ?",
-          a: "Choisissez un article, sa taille et sa couleur, ajoutez-le au panier, puis confirmez avec votre nom, votre numéro de téléphone, votre wilaya et le mode de livraison. Il n'y a pas de compte à créer.",
+          q: "Comment passer commande sur le site ?",
+          a: [
+            "Vous pouvez passer commande en suivant ces étapes :",
+            "1. Choisissez le produit qui vous plaît.",
+            "2. Sélectionnez la couleur et la taille.",
+            "3. Consultez le guide des mesures pour vérifier que la taille convient.",
+            "4. Cliquez sur « Ajouter au panier ».",
+            "5. Cliquez sur l'icône du panier en haut de la page, puis sur « Voir le panier ».",
+            "6. Vérifiez vos articles, puis renseignez vos informations : mode de livraison (au point relais ou à domicile, avec une adresse complète et précise), nom et prénom, numéro de téléphone, wilaya, commune, point relais ou adresse. Vérifiez ensuite vos informations, les frais de livraison et le total, puis cliquez sur « Confirmer ».",
+            "7. Notre équipe vous contacte pour confirmer la commande et l'expédier.",
+          ],
         },
         {
-          q: "Comment puis-je payer ?",
-          a: "Vous payez en espèces au livreur, à la réception de votre colis. Il n'y a aucun paiement en ligne.",
-        },
-        {
-          q: "Le livreur m'appellera-t-il ?",
-          a: "Oui, le livreur vous appelle sur le numéro indiqué dans votre commande. Vérifiez-le bien avant de confirmer.",
-        },
-        {
-          q: "Comment fonctionne le bon de réduction ?",
-          a: "Le code de votre bon arrive sur une carte dans votre colis. Il fonctionne une fois la commande livrée, pendant 1 an. Vous le saisissez à la commande suivante dans le champ « code de réduction ».",
+          q: "Comment payer ?",
+          a: "Vous payez en espèces au livreur, à la réception de votre colis.",
         },
       ],
     },
@@ -36,7 +36,7 @@ export const faq = {
       items: [
         {
           q: "Livrez-vous dans toute l'Algérie ?",
-          a: `Oui, nous livrons dans les ${DELIVERY_WILAYAS} wilayas.`,
+          a: `Oui, nous livrons dans ${DELIVERY_WILAYAS} wilayas.`,
         },
         {
           q: "Livraison à domicile ou en point relais ?",
@@ -44,25 +44,21 @@ export const faq = {
         },
         {
           q: "Combien coûte la livraison ?",
-          a: "Le tarif dépend de votre wilaya et du mode de livraison. Il s'affiche pendant la commande, avant que vous ne confirmiez.",
-        },
-        {
-          q: "À partir de quand la livraison est-elle gratuite ?",
-          a: `Dès ${da(FREE_DELIVERY_FROM)} DA d'achat, la livraison est gratuite, à domicile comme en point relais.`,
+          a: "Le prix dépend de votre wilaya et du mode de livraison. Il s'affiche pendant la commande, avant que vous confirmiez.",
         },
       ],
     },
     {
       id: "returns",
-      title: "Échange",
+      title: "Échange et annulation",
       items: [
         {
-          q: "Puis-je échanger un article ?",
-          a: "Oui, sous 3 jours, en cas de défaut ou de taille inadaptée.",
+          q: "Politique d'échange",
+          a: "Votre satisfaction nous importe. En cas de problème avec un article (taille, défaut de fabrication), vous pouvez demander un échange dans les 3 jours suivant la réception. L'article doit être dans son état d'origine, avec son emballage. Les frais de livraison de l'échange sont à votre charge ; si l'erreur vient de nous, c'est la boutique qui les prend en charge.",
         },
         {
-          q: "Comment demander un échange ?",
-          a: "Contactez-nous par téléphone, par WhatsApp ou par e-mail en indiquant votre numéro de commande. Les coordonnées sont en bas de cette page.",
+          q: "Puis-je annuler ma commande ?",
+          a: "Oui, vous pouvez annuler votre commande avant son expédition en contactant notre service client.",
         },
       ],
     },
@@ -72,25 +68,21 @@ export const faq = {
       items: [
         {
           q: "Comment choisir la bonne taille ?",
-          a: "Sur la page d'accueil, le guide des tailles vous propose les articles selon l'âge de votre enfant. Sur chaque article, le guide des mesures donne les mesures du vêtement en cm. Ces mesures sont indicatives.",
-        },
-        {
-          q: "Mon enfant est entre deux tailles, que faire ?",
-          a: "Comparez les mesures de votre enfant avec celles du vêtement, ou contactez-nous : nous vous aidons à choisir.",
+          a: "Sur chaque produit, le guide des mesures donne les mesures de l'article en centimètres. Comparez-les avec celles d'un vêtement de votre enfant pour trouver la taille qui lui convient le mieux.",
         },
       ],
     },
     {
       id: "quality",
-      title: "Qualité & confiance",
+      title: "Qualité et confiance",
       items: [
         {
           q: "Quelle est la qualité des vêtements ?",
-          a: "Nous choisissons des vêtements doux et durables, pour le confort de vos enfants.",
+          a: "Nous choisissons des vêtements de la meilleure qualité et vérifions chaque article avant l'envoi, pour qu'il n'ait aucun défaut de fabrication.",
         },
         {
           q: "Comment vous contacter ?",
-          a: "Par téléphone au 0797 42 38 98, par e-mail à jardinenfant23@gmail.com, sur WhatsApp, ou sur notre canal Telegram, Facebook et Instagram.",
+          a: "Par téléphone au 0797 42 38 98, sur WhatsApp, ou par message sur nos réseaux sociaux.",
         },
       ],
     },

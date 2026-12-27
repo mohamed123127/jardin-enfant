@@ -15,5 +15,6 @@ export const nav = {
   navPromo: "Promotions",
   navAbout: "À propos",
   navAllProducts: "Tous les produits",
+  navFaq: "FAQ",
   navContact: "Contact",
 };

@@ -89,15 +89,20 @@ export function Header({ categories = [] }: { categories?: Category[] }) {
           {NAV_BEFORE_SHOP.map((n) => (
             <MobileLink key={n.key} href={n.href} onClick={() => setMenu(false)}>{t[n.key]}</MobileLink>
           ))}
-          <button
-            type="button"
-            onClick={() => setMobileShop((v) => !v)}
-            aria-expanded={mobileShop}
-            className="flex w-full items-center justify-between border-b border-eid-line py-3 text-sm font-semibold text-eid-ink"
-          >
-            {t.shop}
-            <Chevron open={mobileShop} />
-          </button>
+          <div className="flex w-full items-center justify-between border-b border-eid-line text-sm font-semibold text-eid-ink">
+            <Link href="/store" onClick={() => setMenu(false)} className="flex-1 py-3">
+              {t.shop}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileShop((v) => !v)}
+              aria-expanded={mobileShop}
+              aria-label={t.shop}
+              className="px-2 py-3"
+            >
+              <Chevron open={mobileShop} />
+            </button>
+          </div>
           {mobileShop && (
             <div className="border-b border-eid-line bg-eid-sand/40 ps-4">
               {shopMenu.map((n) => (
@@ -167,18 +172,25 @@ function ShopDropdown({ label, items }: { label: string; items: MenuItem[] }) {
 
   return (
     <div ref={root} className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+      <div
         className={`flex items-center gap-1 whitespace-nowrap py-2 text-[13px] font-semibold ${
           open ? "text-eid-green" : "text-eid-ink hover:text-eid-green"
         }`}
       >
-        {label}
-        <Chevron open={open} />
-      </button>
+        {/* The word goes straight to the shop; the arrow (and hovering) opens the menu. */}
+        <Link href="/store" onClick={() => setOpen(false)}>
+          {label}
+        </Link>
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={label}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <Chevron open={open} />
+        </button>
+      </div>
       {open && (
         <div className="absolute start-1/2 top-full z-40 w-56 -translate-x-1/2 pt-2 rtl:translate-x-1/2">
           <ul role="menu" className="overflow-hidden rounded-2xl bg-white py-2 shadow-xl ring-1 ring-eid-line">

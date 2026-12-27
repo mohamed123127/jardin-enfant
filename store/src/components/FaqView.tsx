@@ -30,7 +30,11 @@ export function FaqView() {
                     {it.q}
                     <span aria-hidden className="shrink-0 text-xl leading-none text-eid-gold transition-transform group-open:rotate-45">+</span>
                   </summary>
-                  <p className="mt-2 text-[14px] leading-relaxed text-eid-ink/80">{it.a}</p>
+                  <div className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-eid-ink/80">
+                    {(Array.isArray(it.a) ? it.a : [it.a]).map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
+                  </div>
                 </details>
               ))}
             </div>
