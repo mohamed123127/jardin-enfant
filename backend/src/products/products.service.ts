@@ -39,6 +39,7 @@ const productFields = {
 
 const listSelect = {
   ...productFields,
+  position: true,
   variants: {
     select: {
       stock: true,
@@ -51,6 +52,7 @@ const listSelect = {
     select: { id: true, path: true, colorId: true },
   },
   categories: { select: { categoryId: true } },
+  groups: { select: { groupId: true } },
 } satisfies Prisma.ProductSelect;
 
 const detailSelect = {
@@ -64,6 +66,7 @@ const detailSelect = {
     select: { id: true, path: true, colorId: true, isMain: true },
   },
   categories: { select: { categoryId: true } },
+  groups: { select: { groupId: true } },
   offers: {
     orderBy: { position: 'asc' },
     select: {
@@ -127,6 +130,7 @@ export class ProductsService {
     if (query.promo === false) and.push({ oldPrice: null });
     const where: Prisma.ProductWhereInput = and.length ? { AND: and } : {};
     const orderBy = ({
+      position: [{ position: 'asc' }],
       newest: [{ createdAt: 'desc' }],
       oldest: [{ createdAt: 'asc' }],
       price_asc: [{ sellingPrice: 'asc' }],
@@ -144,9 +148,13 @@ export class ProductsService {
         select: listSelect,
       }),
     ]);
-    const data = rows.map(({ variants, images, categories, ...product }) => ({
+    // The place in the whole store (1 = first), whatever the filters and the page.
+    const rank = new Map((await this.orderedIds(this.prisma)).map((pid, i) => [pid, i + 1]));
+    const data = rows.map(({ variants, images, categories, groups, ...product }) => ({
       ...product,
+      position: rank.get(product.id) ?? product.position,
       categoryIds: categories.map((c) => c.categoryId),
+      groupIds: groups.map((g) => g.groupId),
       ageRange: ageRange(variants.map((v) => v.size)),
       totalStock: variants.reduce((sum, v) => sum + v.stock, 0),
       colors: [...new Map(variants.map((v) => [v.color.id, v.color])).values()],
@@ -172,7 +180,7 @@ export class ProductsService {
     if (!row || (visibleOnly && !row.isVisible)) {
       throw new NotFoundException(`Product ${id} not found`);
     }
-    const { variants, measures, categories, offers, ...product } = row;
+    const { variants, measures, categories, groups, offers, ...product } = row;
     return {
       ...product,
       offers: offers.flatMap(({ linked, ...offer }) => {
@@ -193,20 +201,24 @@ export class ProductsService {
         ];
       }),
       categoryIds: categories.map((c) => c.categoryId),
+      groupIds: groups.map((g) => g.groupId),
       measurements: measures,
       ageRange: ageRange(variants.map((v) => v.size)),
       variants: variants.map(toVariantDto),
     };
   }
 
-  async create({ measurements, categoryIds, offers, ...dto }: CreateProductDto) {
+  async create({ measurements, categoryIds, groupIds, offers, ...dto }: CreateProductDto) {
     // Take the next id first: the barcode is computed from it.
     const [{ id }] = await this.prisma.$queryRaw<{ id: number }[]>`
       SELECT nextval(pg_get_serial_sequence('"products"', 'id'))::int AS id`;
     await this.prisma.$transaction(async (tx) => {
+      // A new product goes first: one place before the current first one.
+      const first = await tx.product.aggregate({ _min: { position: true } });
       await tx.product.create({
         data: {
           ...dto,
+          position: (first._min.position ?? 1) - 1,
           description: dto.description ?? '',
           id,
           barcode: productBarcode(id),
@@ -215,12 +227,13 @@ export class ProductsService {
       });
       await this.replaceMeasurements(tx, id, measurements);
       await this.replaceCategories(tx, id, categoryIds);
+      await this.replaceGroups(tx, id, groupIds);
       await this.replaceOffers(tx, id, offers);
     });
     return this.findOne(id);
   }
 
-  async update(id: number, { measurements, categoryIds, offers, ...dto }: UpdateProductDto) {
+  async update(id: number, { measurements, categoryIds, groupIds, offers, ...dto }: UpdateProductDto) {
     if (dto.oldPrice !== undefined || dto.sellingPrice !== undefined) {
       const current = await this.prisma.product.findUnique({
         where: { id },
@@ -236,6 +249,7 @@ export class ProductsService {
       await tx.product.update({ where: { id }, data: dto });
       await this.replaceMeasurements(tx, id, measurements);
       await this.replaceCategories(tx, id, categoryIds);
+      await this.replaceGroups(tx, id, groupIds);
       await this.replaceOffers(tx, id, offers);
     });
     return this.findOne(id);
@@ -277,6 +291,25 @@ export class ProductsService {
         position,
       })),
     });
+  }
+
+  /** Replaces the groups of the product. Undefined leaves them alone. */
+  private async replaceGroups(
+    tx: Prisma.TransactionClient,
+    productId: number,
+    groupIds: number[] | undefined,
+  ) {
+    if (groupIds === undefined) return;
+    const ids = [...new Set(groupIds)];
+    const found = new Set(
+      (await tx.group.findMany({ where: { id: { in: ids } }, select: { id: true } })).map((g) => g.id),
+    );
+    const unknown = groupIds.flatMap((id, i) =>
+      found.has(id) ? [] : [{ message: `Group ${id} does not exist`, path: ['groupIds', i] }],
+    );
+    if (unknown.length) throw new BadRequestException(unknown);
+    await tx.productGroup.deleteMany({ where: { productId } });
+    await tx.productGroup.createMany({ data: ids.map((groupId) => ({ productId, groupId })) });
   }
 
   /** Replaces the categories of the product. Undefined leaves them alone. */
@@ -362,5 +395,38 @@ export class ProductsService {
     });
     for (const { path } of images) await this.storage.delete(path);
     await this.prisma.product.delete({ where: { id } });
+  }
+
+  /** Puts a product at a place in the store (1 = first) and moves the others to make room. */
+  async move(id: number, position: number) {
+    await this.prisma.$transaction(async (tx) => {
+      const ids = await this.orderedIds(tx);
+      const from = ids.indexOf(id);
+      if (from === -1) throw new NotFoundException(`Product ${id} not found`);
+      ids.splice(from, 1);
+      ids.splice(Math.min(position, ids.length + 1) - 1, 0, id);
+      await this.renumber(tx, ids);
+    });
+    return { id, position: Math.min(position, await this.prisma.product.count()) };
+  }
+
+  private async orderedIds(tx: Prisma.TransactionClient | PrismaService) {
+    const rows = await tx.product.findMany({
+      orderBy: [{ position: 'asc' }, { id: 'desc' }],
+      select: { id: true },
+    });
+    return rows.map((r) => r.id);
+  }
+
+  /** Writes places 1..n in this order, changing only the products whose place moved. */
+  private async renumber(tx: Prisma.TransactionClient, ids: number[]) {
+    const current = new Map(
+      (await tx.product.findMany({ select: { id: true, position: true } })).map((p) => [p.id, p.position]),
+    );
+    for (const [i, id] of ids.entries()) {
+      if (current.get(id) !== i + 1) {
+        await tx.product.update({ where: { id }, data: { position: i + 1 }, select: { id: true } });
+      }
+    }
   }
 }

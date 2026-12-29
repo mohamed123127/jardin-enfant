@@ -1,5 +1,5 @@
 import "server-only";
-import type { Category, DeliveryWilaya, OrderTracking, Page, ProductDetail, ProductListItem } from "./types";
+import type { Category, DeliveryWilaya, Group, OrderTracking, Page, ProductDetail, ProductListItem } from "./types";
 
 const API_URL = process.env.API_URL ?? "http://localhost:3000";
 const INTERNAL_API_KEY = process.env.INTERNAL_API_KEY;
@@ -37,10 +37,14 @@ export async function api<T>(path: string, init?: RequestInit & { clientIp?: str
   return res.json() as Promise<T>;
 }
 
-export const getProducts = (page = 1, pageSize = 100) =>
+/** Without a sort, products come in the order the admin chose. */
+export const getProducts = (page = 1, pageSize = 100, sort?: "newest") =>
   api<Page<ProductListItem>>(
-    `/products?visible=true&page=${page}&pageSize=${pageSize}`,
+    `/products?visible=true&page=${page}&pageSize=${pageSize}${sort ? `&sort=${sort}` : ""}`,
   );
+
+/** The home page groups. A failure only hides those sections. */
+export const getGroups = () => api<Group[]>("/groups").catch(() => [] as Group[]);
 
 /** The categories of the filter. A failure only hides that filter. */
 export const getCategories = () => api<Category[]>("/categories").catch(() => [] as Category[]);

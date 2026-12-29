@@ -17,7 +17,7 @@ function ProductsContent() {
   const searchParams = useSearchParams();
   const [page, setPage] = useState(1);
 
-  const [filters, setFilters] = useState<ProductFilters>({ sort: 'newest' });
+  const [filters, setFilters] = useState<ProductFilters>({ sort: 'position' });
   const { data, isLoading, isError, refetch } = useProducts(page, PAGE_SIZE, filters);
   const filtered = Object.entries(filters).some(([k, v]) => k !== 'sort' && v !== undefined && v !== '');
 

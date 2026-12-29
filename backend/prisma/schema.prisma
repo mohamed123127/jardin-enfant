@@ -59,6 +59,30 @@ model Category {
   @@map("categories")
 }
 
+/// A set of products chosen by the admin. Each one is a section of the home page.
+model Group {
+  id     Int    @id @default(autoincrement())
+  nameAr String @unique
+  nameFr String @unique
+
+  products ProductGroup[]
+
+  @@map("groups")
+}
+
+/// A product can be in several groups. Deleting either side removes the link.
+model ProductGroup {
+  productId Int
+  groupId   Int
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  group   Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([productId, groupId])
+  @@index([groupId])
+  @@map("product_groups")
+}
+
 /// A product can be in several categories. Deleting either side removes the link.
 model ProductCategory {
   productId  Int
@@ -97,6 +121,8 @@ model Product {
   oldPrice          Int?
   gender            Gender
   isVisible         Boolean  @default(true)
+  /// Place in the store, 1 = first. Set by the admin.
+  position          Int      @default(0)
   lastVariantNumber Int      @default(0)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -105,10 +131,12 @@ model Product {
   images       Image[]
   measures     SizeMeasure[]
   categories   ProductCategory[]
+  groups       ProductGroup[]
   offers       ProductOffer[]    @relation("ProductOffers")
   linkedOffers ProductOffer[]    @relation("LinkedOffers")
 
   @@index([createdAt, id])
+  @@index([position, id])
   @@map("products")
 }
 

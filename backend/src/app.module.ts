@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { CategoriesModule } from './categories/categories.module.js';
+import { GroupsModule } from './groups/groups.module.js';
 import { ColorsModule } from './colors/colors.module.js';
 import { CouponsModule } from './coupons/coupons.module.js';
 import { ProductsModule } from './products/products.module.js';
@@ -37,6 +38,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     AuthModule,
     CategoriesModule,
+    GroupsModule,
     ColorsModule,
     SizesModule,
     ProductsModule,

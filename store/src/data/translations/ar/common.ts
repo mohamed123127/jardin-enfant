@@ -28,6 +28,8 @@ export const common = {
   sizeGuideNote: "قياسات تقريبية لجسم الطفل بالسنتيمتر.",
   age: "العمر",
   offersLabel: "عروض لهذا المنتج",
+  sliderPrev: "السابق",
+  sliderNext: "التالي",
   offerPrev: "العرض السابق",
   offerNext: "العرض التالي",
   offerPercent: (n: number) => `-${n}%`,

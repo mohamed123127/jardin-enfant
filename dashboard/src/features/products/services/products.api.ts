@@ -18,12 +18,15 @@ export interface ProductFilters {
   visible?: boolean;
   stock?: 'in' | 'out';
   promo?: boolean;
-  sort?: 'newest' | 'oldest' | 'price_asc' | 'price_desc' | 'name_asc' | 'name_desc';
+  sort?: 'position' | 'newest' | 'oldest' | 'price_asc' | 'price_desc' | 'name_asc' | 'name_desc';
 }
 
 export const productsApi = {
   list: async (page: number, pageSize: number, filters: ProductFilters = {}) =>
     (await apiClient.get<Page<ProductListItem>>('/products', { params: { page, pageSize, ...filters } })).data,
+
+  move: async (id: number, position: number) =>
+    (await apiClient.patch<{ id: number; position: number }>(`/products/${id}/position`, { position })).data,
 
   get: async (id: number) => (await apiClient.get<ProductDetail>(`/products/${id}`)).data,
 

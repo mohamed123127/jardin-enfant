@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   appSettingsApi,
   categoriesApi,
+  groupsApi,
+  type GroupInput,
   colorsApi,
   sizesApi,
   wilayasApi,
@@ -12,10 +14,11 @@ import {
 
 export const useColors = () => useQuery({ queryKey: ['colors'], queryFn: colorsApi.list });
 export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: categoriesApi.list });
+export const useGroups = () => useQuery({ queryKey: ['groups'], queryFn: groupsApi.list });
 export const useSizes = () => useQuery({ queryKey: ['sizes'], queryFn: sizesApi.list });
 
 function useMasterMutation<TVars, TData>(
-  key: 'colors' | 'sizes' | 'categories',
+  key: 'colors' | 'sizes' | 'categories' | 'groups',
   fn: (vars: TVars) => Promise<TData>,
 ) {
   const queryClient = useQueryClient();
@@ -75,3 +78,12 @@ export function useUpdateAppSettings() {
     onSuccess: (data) => queryClient.setQueryData(['app-settings'], data),
   });
 }
+
+export const useCreateGroup = () =>
+  useMasterMutation('groups', (data: GroupInput) => groupsApi.create(data));
+export const useUpdateGroup = () =>
+  useMasterMutation('groups', ({ id, data }: { id: number; data: Partial<GroupInput> }) =>
+    groupsApi.update(id, data),
+  );
+export const useDeleteGroup = () =>
+  useMasterMutation('groups', (id: number) => groupsApi.remove(id));

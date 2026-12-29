@@ -27,6 +27,8 @@ export const common = {
   sizeGuide: "Guide des mesures",
   sizeGuideNote: "Mesures indicatives du corps de l'enfant, en cm.",
   offersLabel: "Offres pour ce produit",
+  sliderPrev: "Précédent",
+  sliderNext: "Suivant",
   offerPrev: "Offre précédente",
   offerNext: "Offre suivante",
   offerPercent: (n: number) => `-${n}%`,

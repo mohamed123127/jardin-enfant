@@ -75,7 +75,8 @@ export function ProductFiltersBar({ value, onChange }: Props) {
         <option value="true">On promotion</option>
         <option value="false">Not on promotion</option>
       </select>
-      <select className={select} value={value.sort ?? 'newest'} onChange={(e) => set({ sort: e.target.value as ProductFilters['sort'] })}>
+      <select className={select} value={value.sort ?? 'position'} onChange={(e) => set({ sort: e.target.value as ProductFilters['sort'] })}>
+        <option value="position">Store order</option>
         <option value="newest">Newest first</option>
         <option value="oldest">Oldest first</option>
         <option value="price_asc">Price: low to high</option>

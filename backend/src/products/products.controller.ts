@@ -18,8 +18,10 @@ import {
 import { idSchema } from '../common/schemas.js';
 import {
   createProductSchema,
+  moveProductSchema,
   updateProductSchema,
   type CreateProductDto,
+  type MoveProductDto,
   type UpdateProductDto,
 } from './products.schema.js';
 import { ProductsService } from './products.service.js';
@@ -61,6 +63,14 @@ export class ProductsController {
   @Post()
   create(@Body({ schema: createProductSchema }) dto: CreateProductDto) {
     return this.products.create(dto);
+  }
+
+  @Patch(':id/position')
+  move(
+    @Param('id', { schema: idSchema }) id: number,
+    @Body({ schema: moveProductSchema }) dto: MoveProductDto,
+  ) {
+    return this.products.move(id, dto.position);
   }
 
   @Patch(':id')

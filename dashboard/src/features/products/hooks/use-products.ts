@@ -107,3 +107,6 @@ export const useSaveProductChanges = () => {
     onSettled: () => queryClient.invalidateQueries({ queryKey: [PRODUCTS_KEY] }),
   });
 };
+
+export const useMoveProduct = () =>
+  useProductMutation(({ id, position }: { id: number; position: number }) => productsApi.move(id, position));

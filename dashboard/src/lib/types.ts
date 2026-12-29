@@ -10,6 +10,13 @@ export interface Category {
   nameFr: string;
 }
 
+/** A set of products. Each group is a section of the store home page. */
+export interface Group {
+  id: number;
+  nameAr: string;
+  nameFr: string;
+}
+
 export interface Color {
   id: number;
   nameAr: string;
@@ -67,9 +74,13 @@ export interface ProductBase {
   ageRange: AgeRange | null;
   /** The categories the product is in. */
   categoryIds: number[];
+  /** The groups (home page sections) the product is in. */
+  groupIds: number[];
 }
 
 export interface ProductListItem extends ProductBase {
+  /** Place in the store, 1 = first. */
+  position: number;
   totalStock: number;
   mainImage: ProductImage | null;
 }
@@ -125,6 +136,7 @@ export interface ProductInput {
   gender: Gender;
   isVisible: boolean;
   categoryIds?: number[];
+  groupIds?: number[];
   offers?: OfferInput[];
 }
 

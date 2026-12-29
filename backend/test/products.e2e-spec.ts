@@ -515,5 +515,37 @@ describe('Products (e2e)', () => {
         await http().get('/products?sort=cost').expect(400);
       });
     });
+
+    describe('place in the store', () => {
+      const make = async (name: string) =>
+        (await http().post('/products').send({ ...body, name }).expect(201)).body.id as number;
+      const order = async () =>
+        (await http().get('/products').expect(200)).body.data.map((p: { name: string; position: number }) => `${p.name}:${p.position}`);
+
+      it('puts new products first and moves one to a place', async () => {
+        const a = await make('A');
+        await make('B');
+        const c = await make('C');
+        expect(await order()).toEqual(['C:1', 'B:2', 'A:3']);
+
+        await http().patch(`/products/${a}/position`).send({ position: 1 }).expect(200);
+        expect(await order()).toEqual(['A:1', 'C:2', 'B:3']);
+        await http().patch(`/products/${a}/position`).send({ position: 3 }).expect(200);
+        expect(await order()).toEqual(['C:1', 'B:2', 'A:3']);
+        await http().patch(`/products/${c}/position`).send({ position: 99 }).expect(200);
+        expect(await order()).toEqual(['B:1', 'A:2', 'C:3']);
+      });
+
+      it('closes the gap when a product is deleted, and rejects bad input', async () => {
+        const a = await make('A');
+        const b = await make('B');
+        await make('C');
+        await http().delete(`/products/${b}`).expect(204);
+        expect(await order()).toEqual(['C:1', 'A:2']);
+        await http().patch(`/products/${a}/position`).send({ position: 0 }).expect(400);
+        await http().patch(`/products/${a}/position`).send({}).expect(400);
+        await http().patch('/products/9999/position').send({ position: 1 }).expect(404);
+      });
+    });
   });
 });

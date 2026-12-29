@@ -47,9 +47,18 @@ export interface ProductBase {
   createdAt: string;
   /** The categories the product is in. */
   categoryIds?: number[];
+  /** The home page groups the product is in. */
+  groupIds?: number[];
 }
 
 /** A kind of clothing a product can be in, used by the shop filter. */
+/** A group of products chosen by the admin: a section of the home page. */
+export interface Group {
+  id: number;
+  nameFr: string;
+  nameAr: string;
+}
+
 export interface Category {
   id: number;
   nameFr: string;

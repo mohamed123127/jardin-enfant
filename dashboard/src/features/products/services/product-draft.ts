@@ -12,6 +12,7 @@ export interface ProductDraft {
   gender: Gender;
   isVisible: boolean;
   categoryIds?: number[];
+  groupIds?: number[];
   offers?: DraftOffer[];
   /** null: the admin never touched pricing, so it follows the shared defaults. */
   pricing: PricingState | null;

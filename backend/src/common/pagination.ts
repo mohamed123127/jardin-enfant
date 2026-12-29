@@ -30,8 +30,8 @@ export const productListQuerySchema = paginationQuerySchema.extend({
     .transform((value) => value === 'true')
     .optional(),
   sort: z
-    .enum(['newest', 'oldest', 'price_asc', 'price_desc', 'name_asc', 'name_desc'])
-    .default('newest'),
+    .enum(['position', 'newest', 'oldest', 'price_asc', 'price_desc', 'name_asc', 'name_desc'])
+    .default('position'),
 });
 
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;

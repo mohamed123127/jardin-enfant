@@ -1,8 +1,9 @@
 import { apiClient } from '@/lib/api-client';
-import type { AppSettings, Category, Color, Size } from '@/lib/types';
+import type { AppSettings, Category, Color, Group, Size } from '@/lib/types';
 
 export type ColorInput = Pick<Color, 'nameAr' | 'nameFr' | 'hex' | 'family'>;
 export type CategoryInput = Pick<Category, 'nameAr' | 'nameFr'>;
+export type GroupInput = Pick<Group, 'nameAr' | 'nameFr'>;
 export type SizeInput = Pick<Size, 'name' | 'maxName' | 'unitName' | 'order'>;
 
 export const categoriesApi = {
@@ -12,6 +13,16 @@ export const categoriesApi = {
     (await apiClient.patch<Category>(`/categories/${id}`, data)).data,
   remove: async (id: number) => {
     await apiClient.delete(`/categories/${id}`);
+  },
+};
+
+export const groupsApi = {
+  list: async () => (await apiClient.get<Group[]>('/groups')).data,
+  create: async (data: GroupInput) => (await apiClient.post<Group>('/groups', data)).data,
+  update: async (id: number, data: Partial<GroupInput>) =>
+    (await apiClient.patch<Group>(`/groups/${id}`, data)).data,
+  remove: async (id: number) => {
+    await apiClient.delete(`/groups/${id}`);
   },
 };
 

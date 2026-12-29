@@ -72,6 +72,7 @@ const productFields = z.strictObject({
   description: z.string().trim(),
   measurements: measurementsSchema,
   categoryIds: z.array(z.number().int().positive()).max(50),
+  groupIds: z.array(z.number().int().positive()).max(50),
   offers: offersSchema,
   purchasePrice: price,
   sellingPrice: price,
@@ -81,7 +82,7 @@ const productFields = z.strictObject({
 });
 
 export const createProductSchema = productFields
-  .partial({ description: true, oldPrice: true, isVisible: true, measurements: true, categoryIds: true, offers: true })
+  .partial({ description: true, oldPrice: true, isVisible: true, measurements: true, categoryIds: true, groupIds: true, offers: true })
   .refine(oldPriceIsHigher, {
     message: OLD_PRICE_MESSAGE,
     path: ['oldPrice'],
@@ -95,3 +96,9 @@ export type OfferDto = z.infer<typeof offerSchema>;
 export type SizeMeasureDto = z.infer<typeof sizeMeasureSchema>;
 export type CreateProductDto = z.infer<typeof createProductSchema>;
 export type UpdateProductDto = z.infer<typeof updateProductSchema>;
+
+/** The place of a product in the store, 1 = first. */
+export const moveProductSchema = z.object({
+  position: z.number().int().min(1).max(100000),
+});
+export type MoveProductDto = z.infer<typeof moveProductSchema>;

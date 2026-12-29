@@ -1,11 +1,12 @@
 'use client';
 
-import { Edit2, Trash2, ChevronLeft, ChevronRight, Eye, EyeOff } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Edit2, Trash2, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Eye, EyeOff } from 'lucide-react';
 import type { Page, ProductListItem } from '@/lib/types';
 import { ageRangeLabel, barcodeLabel, formatPrice } from '@/lib/format';
 import { Badge } from '@/components/ui/badge';
 import { ProductThumb } from '@/components/ui/product-thumb';
-import { useDeleteProduct, useUpdateProduct } from '../hooks/use-products';
+import { useDeleteProduct, useMoveProduct, useUpdateProduct } from '../hooks/use-products';
 import { errorMessage } from '@/lib/api-client';
 
 interface Props {
@@ -16,6 +17,50 @@ interface Props {
   /** A filter is on: an empty list then means no match, not no products. */
   filtered?: boolean;
   onPageChange: (page: number) => void;
+}
+
+/** Place of a product in the store: type a number, or use the arrows to go one place up or down. */
+function PositionCell({ id, position }: { id: number; position: number }) {
+  const move = useMoveProduct();
+  const [text, setText] = useState(String(position));
+  useEffect(() => setText(String(position)), [position]);
+
+  const go = async (to: number) => {
+    // Past the last place, the backend puts the product last.
+    const target = Math.max(Math.round(to), 1);
+    if (!Number.isFinite(target) || target === position) return setText(String(position));
+    try {
+      await move.mutateAsync({ id, position: target });
+    } catch (err) {
+      setText(String(position));
+      alert(errorMessage(err));
+    }
+  };
+
+  const arrow = 'p-0.5 rounded text-slate-400 hover:text-[#1757DD] hover:bg-blue-50 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400 cursor-pointer';
+  return (
+    <div className="flex items-center gap-1">
+      <input
+        type="number"
+        min={1}
+        value={text}
+        disabled={move.isPending}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={() => go(Number(text))}
+        onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+        aria-label="Position in the store"
+        className="h-8 w-14 rounded-lg border border-[#E5E9EA] px-2 text-center text-xs font-bold text-slate-700 outline-none focus:border-[#1757DD]"
+      />
+      <div className="flex flex-col">
+        <button type="button" title="Move up" disabled={move.isPending || position <= 1} onClick={() => go(position - 1)} className={arrow}>
+          <ChevronUp className="w-3.5 h-3.5" />
+        </button>
+        <button type="button" title="Move down" disabled={move.isPending} onClick={() => go(position + 1)} className={arrow}>
+          <ChevronDown className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  );
 }
 
 const GENDER = { boy: 'Boy', girl: 'Girl', unisex: 'Unisex' } as const;
@@ -58,6 +103,7 @@ export function ProductTable({ products, meta, onEdit, onAddNew, onPageChange, f
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
             <tr>
+              <th className="px-4 py-3 font-bold">Position</th>
               <th className="px-4 py-3 font-bold">Product</th>
               <th className="px-4 py-3 font-bold">Barcode</th>
               <th className="px-4 py-3 font-bold">Ages</th>
@@ -70,6 +116,9 @@ export function ProductTable({ products, meta, onEdit, onAddNew, onPageChange, f
           <tbody className="divide-y divide-slate-100">
             {products.map((p) => (
               <tr key={p.id} className="hover:bg-slate-50/60">
+                <td className="px-4 py-3">
+                  <PositionCell id={p.id} position={p.position} />
+                </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <ProductThumb path={p.mainImage?.path} />
