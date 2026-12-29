@@ -282,5 +282,84 @@ describe('Orders (e2e)', () => {
       await status(1, 'shipped').expect(200);
       await http().patch('/orders/1').send({ commune: 'X' }).expect(400);
     });
+
+    describe('editing items, delivery and deleting', () => {
+      it('swaps the variant: gives the old units back, takes the new ones, reprices', async () => {
+        const oldV = await place(5, 2);
+        const { variantId: newV } = await seedVariant(prisma, { stock: 3, sellingPrice: 3000, purchasePrice: 1000 });
+        const res = await http().patch('/orders/1').send({ items: [{ variantId: newV, quantity: 2 }] }).expect(200);
+        expect(res.body).toMatchObject({ subtotal: 6000, deliveryFee: 600, total: 6600 });
+        expect(res.body.items).toHaveLength(1);
+        expect(await stockOf(oldV)).toBe(5);
+        expect(await stockOf(newV)).toBe(1);
+      });
+
+      it('lets the order keep its own units when the quantity grows by what is left', async () => {
+        const v = await place(5, 2); // 3 left
+        await http().patch('/orders/1').send({ items: [{ variantId: v, quantity: 5 }] }).expect(200);
+        expect(await stockOf(v)).toBe(0);
+      });
+
+      it('refuses with 409 when the stock is short and changes nothing', async () => {
+        const v = await place(5, 2); // 3 left
+        await http().patch('/orders/1').send({ items: [{ variantId: v, quantity: 6 }] }).expect(409);
+        expect(await stockOf(v)).toBe(3);
+        const order = await http().get('/orders/1').expect(200);
+        expect(order.body.items[0]).toMatchObject({ variantId: v, quantity: 2 });
+      });
+
+      it('changes the delivery: the fee follows, a stop desk is checked', async () => {
+        await place();
+        await http().patch('/orders/1').send({ deliveryType: 'desk' }).expect(400);
+        await http().patch('/orders/1').send({ deliveryType: 'desk', stopDeskId: 'NOPE' }).expect(400);
+        const res = await http().patch('/orders/1').send({ deliveryType: 'desk', stopDeskId: 'D16' }).expect(200);
+        expect(res.body).toMatchObject({ deliveryType: 'desk', deliveryFee: 400, stopDeskId: 'D16', total: 4400 });
+        const back = await http().patch('/orders/1').send({ deliveryType: 'home' }).expect(200);
+        expect(back.body).toMatchObject({ deliveryType: 'home', deliveryFee: 600, stopDeskId: null });
+      });
+
+      it('cancels the old parcel and makes a new one when the content changes', async () => {
+        await place();
+        const before = (await http().get('/orders/1').expect(200)).body.trackingNumber;
+        expect(before).toBeTruthy();
+        await http().patch('/orders/1').send({ phone: '0661234567' }).expect(200);
+        const after = (await http().get('/orders/1').expect(200)).body.trackingNumber;
+        expect(carrier.cancelled).toContain(before);
+        expect(after).toBeTruthy();
+        expect(after).not.toBe(before);
+      });
+
+      it('keeps the parcel when only the note changes', async () => {
+        await place();
+        const before = (await http().get('/orders/1').expect(200)).body.trackingNumber;
+        await http().patch('/orders/1').send({ note: 'ring twice' }).expect(200);
+        expect((await http().get('/orders/1').expect(200)).body.trackingNumber).toBe(before);
+        expect(carrier.cancelled).toEqual([]);
+      });
+
+      it('refuses to edit the items of an order that has left', async () => {
+        const v = await place();
+        await status(1, 'confirmed').expect(200);
+        await status(1, 'shipped').expect(200);
+        await http().patch('/orders/1').send({ items: [{ variantId: v, quantity: 1 }] }).expect(400);
+      });
+
+      it('deletes a pending order: stock back, parcel cancelled', async () => {
+        const v = await place(5, 2);
+        const tracking = (await http().get('/orders/1').expect(200)).body.trackingNumber;
+        await http().delete('/orders/1').expect(204);
+        await http().get('/orders/1').expect(404);
+        expect(await stockOf(v)).toBe(5);
+        expect(carrier.cancelled).toContain(tracking);
+        await http().delete('/orders/1').expect(404);
+      });
+
+      it('does not give stock back twice for a cancelled order that is deleted', async () => {
+        const v = await place(5, 2);
+        await status(1, 'cancelled').expect(200);
+        await http().delete('/orders/1').expect(204);
+        expect(await stockOf(v)).toBe(5);
+      });
+    });
   });
 });

@@ -199,6 +199,9 @@ export interface Order {
   commune: string;
   address: string | null;
   deliveryType: DeliveryType;
+  stopDeskId: string | null;
+  stopDeskName: string | null;
+  trackingNumber: string | null;
   subtotal: number;
   /** What a coupon took off the clothes. */
   discount: number;

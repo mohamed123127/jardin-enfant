@@ -2,12 +2,13 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { RefreshCw, Search, X } from 'lucide-react';
+import { Pencil, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Pager } from '@/components/ui/pager';
-import { OrderModal } from '@/features/orders/order-modal';
+import { OrderEditModal, OrderModal } from '@/features/orders/order-modal';
 import { StatusBadge, STATUS_LABEL } from '@/features/orders/status-badge';
-import { useOrders } from '@/features/orders/use-orders';
+import { useDeleteOrder, useOrders } from '@/features/orders/use-orders';
+import { errorMessage } from '@/lib/api-client';
 import { formatDateTime, formatPrice, phoneLabel } from '@/lib/format';
 import { ORDER_STATUSES, type OrderStatus } from '@/lib/types';
 
@@ -20,6 +21,17 @@ function OrdersContent() {
   const [searchText, setSearchText] = useState(searchParams.get('search') ?? '');
   const [search, setSearch] = useState(searchText);
   const [openId, setOpenId] = useState<number | null>(null);
+  const [editId, setEditId] = useState<number | null>(null);
+  const deleteOrder = useDeleteOrder();
+  const remove = async (o: { id: number; status: OrderStatus }) => {
+    const holds = o.status === 'pending' || o.status === 'confirmed';
+    if (!confirm(`Delete order #${o.id} for good?${holds ? ' Its units go back to the stock.' : ''} Its carrier parcel is cancelled.`)) return;
+    try {
+      await deleteOrder.mutateAsync(o.id);
+    } catch (err) {
+      alert(errorMessage(err));
+    }
+  };
 
   // Wait for a pause in typing before asking the backend.
   useEffect(() => {
@@ -86,7 +98,7 @@ function OrdersContent() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
                 <tr>
-                  {['Order', 'Customer', 'Delivery', 'Items', 'Total', 'Status', 'Placed'].map((h) => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
+                  {['Order', 'Customer', 'Delivery', 'Items', 'Total', 'Status', 'Placed', 'Actions'].map((h) => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -99,6 +111,14 @@ function OrdersContent() {
                     <td className="px-4 py-3 font-bold text-slate-900">{formatPrice(o.total)}</td>
                     <td className="px-4 py-3"><StatusBadge status={o.status} /></td>
                     <td className="px-4 py-3 text-slate-500">{formatDateTime(o.createdAt)}</td>
+                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex gap-1">
+                        {(o.status === 'pending' || o.status === 'confirmed') && (
+                          <button onClick={() => setEditId(o.id)} aria-label={`Edit order ${o.id}`} className="p-1.5 rounded-lg text-slate-500 hover:text-[#1757DD] hover:bg-slate-100 cursor-pointer"><Pencil className="w-4 h-4" /></button>
+                        )}
+                        <button onClick={() => remove(o)} aria-label={`Delete order ${o.id}`} className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -108,6 +128,7 @@ function OrdersContent() {
         </div>
       )}
 
+      {editId != null && <OrderEditModal orderId={editId} onClose={() => setEditId(null)} />}
       {openId != null && <OrderModal orderId={openId} onClose={() => setOpenId(null)} />}
     </div>
   );

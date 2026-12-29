@@ -41,3 +41,13 @@ export const useSetOrderStatus = () =>
 
 export const useUpdateOrder = () =>
   useOrderMutation(({ id, data }: { id: number; data: OrderEdit }) => ordersApi.update(id, data));
+
+export const useDeleteOrder = () => useOrderMutation((id: number) => ordersApi.remove(id));
+
+export const useStopDesks = (wilayaId: number | null) =>
+  useQuery({
+    queryKey: ['stop-desks', wilayaId],
+    queryFn: () => ordersApi.stopDesks(wilayaId as number),
+    enabled: wilayaId != null,
+    staleTime: 5 * 60_000,
+  });

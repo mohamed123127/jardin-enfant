@@ -75,14 +75,27 @@ export const createOrderSchema = z
     path: ['stopDeskId'],
   });
 
-// Contact details and the note can be fixed while the order has not left.
+// The admin fixes an order while it has not left: contact, delivery and items.
+// Items replace the whole list; their prices are read again from the database.
 export const updateOrderSchema = z
   .strictObject({
     customerName: text(60),
     phone: phoneSchema,
+    wilayaId: z.number().int().min(1).max(69),
     commune: text(100),
     address: text(100).nullable(),
+    deliveryType: z.enum(['home', 'desk']),
+    stopDeskId: text(100),
     note: text(500).nullable(),
+    items: z
+      .array(
+        z.strictObject({
+          variantId: z.number().int().positive(),
+          quantity: z.number().int().positive().max(100),
+        }),
+      )
+      .min(1)
+      .max(50),
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0, 'Send at least one field');

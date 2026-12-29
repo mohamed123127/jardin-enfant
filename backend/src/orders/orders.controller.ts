@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Public } from '../auth/public.decorator.js';
 import { LIMITS } from '../security/security.module.js';
@@ -63,6 +63,12 @@ export class OrdersController {
     @Body({ schema: updateOrderSchema }) dto: UpdateOrderDto,
   ) {
     return this.orders.update(id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(@Param('id', { schema: idSchema }) id: number) {
+    await this.orders.remove(id);
   }
 
   @Post(':id/shipment')

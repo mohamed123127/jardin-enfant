@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { validationException } from '../common/configure-app.js';
 import { toPage, toSkipTake } from '../common/pagination.js';
-import { couponStatus } from '../coupons/coupon.js';
+import { couponStatus, couponValueFor, fullPricePieces } from '../coupons/coupon.js';
 import {
   disableCouponsOfOrder,
   invalidCoupon,
@@ -230,7 +230,8 @@ export class OrdersService {
         },
       ]);
     }
-    const desk = dto.deliveryType === 'desk' ? await this.findStopDesk(dto) : null;
+    const desk =
+      dto.deliveryType === 'desk' ? await this.findStopDesk(dto.wilayaId, dto.stopDeskId) : null;
 
     const quantities = new Map<number, number>();
     for (const { variantId, quantity } of dto.items) {
@@ -405,9 +406,9 @@ export class OrdersService {
     });
   }
 
-  private async findStopDesk(dto: CreateOrderDto): Promise<CarrierStopDesk> {
-    const desks = await this.carrier.stopDesks(dto.wilayaId);
-    const desk = desks.find((d) => d.id === dto.stopDeskId);
+  private async findStopDesk(wilayaId: number, stopDeskId: string | undefined): Promise<CarrierStopDesk> {
+    const desks = await this.carrier.stopDesks(wilayaId);
+    const desk = desks.find((d) => d.id === stopDeskId);
     if (!desk) {
       throw validationException([
         { message: 'This stop desk does not exist in this wilaya', path: ['stopDeskId'] },
@@ -469,15 +470,222 @@ export class OrdersService {
     });
   }
 
+  /**
+   * The admin fixes an order that has not left (pending or confirmed): contact,
+   * delivery, and the items. New items are priced again from the database with
+   * the offers; the units of the old items go back and the new ones are taken
+   * in the same transaction, so a variant without enough stock fails the edit
+   * with 409 and nothing changes. A parcel that already exists at the carrier
+   * is cancelled and made again, so it carries the new content.
+   */
   async update(id: number, dto: UpdateOrderDto) {
-    const order = await this.findOne(id);
-    if (order.status !== 'pending' && order.status !== 'confirmed') {
-      throw new BadRequestException(
-        'An order that has left or ended can no longer be edited',
-      );
+    const { oldTracking, parcelStale } = await this.prisma.$transaction(async (tx) => {
+      // Locks the order: two edits, or an edit and a status change, never overlap.
+      await tx.$queryRaw`SELECT 1 FROM "orders" WHERE "id" = ${id} FOR UPDATE`;
+      const order = await tx.order.findUnique({ where: { id }, include: { items: true } });
+      if (!order) throw new NotFoundException(`Order ${id} not found`);
+      if (order.status !== 'pending' && order.status !== 'confirmed') {
+        throw new BadRequestException('An order that has left or ended can no longer be edited');
+      }
+
+      const wilayaId = dto.wilayaId ?? order.wilayaId;
+      const deliveryType = dto.deliveryType ?? order.deliveryType;
+      const wilaya = await tx.wilaya.findUnique({ where: { id: wilayaId } });
+      if (!wilaya) {
+        throw validationException([{ message: `Wilaya ${wilayaId} not found`, path: ['wilayaId'] }]);
+      }
+      const address = dto.address !== undefined ? dto.address : order.address;
+      const placeChanged = wilayaId !== order.wilayaId || deliveryType !== order.deliveryType;
+
+      let desk: CarrierStopDesk | null = null;
+      if (deliveryType === 'desk') {
+        if (placeChanged || dto.stopDeskId) {
+          if (!dto.stopDeskId) {
+            throw validationException([
+              { message: 'The stop desk is required for stop desk delivery', path: ['stopDeskId'] },
+            ]);
+          }
+          desk = await this.findStopDesk(wilayaId, dto.stopDeskId);
+        }
+      } else if (!address) {
+        throw validationException([
+          { message: 'The address is required for home delivery', path: ['address'] },
+        ]);
+      }
+      if ((deliveryType === 'home' ? wilaya.homeFee : wilaya.deskFee) <= 0) {
+        throw validationException([
+          {
+            message: `This delivery mode is not available in ${wilaya.nameFr}`,
+            path: ['deliveryType'],
+          },
+        ]);
+      }
+
+      // Items: the old units go back, the new ones are taken.
+      let lines: Prisma.OrderItemCreateWithoutOrderInput[] | null = null;
+      if (dto.items) {
+        const quantities = new Map<number, number>();
+        for (const { variantId, quantity } of dto.items) {
+          quantities.set(variantId, (quantities.get(variantId) ?? 0) + quantity);
+        }
+        const variants = await tx.variant.findMany({
+          where: { id: { in: [...quantities.keys()] } },
+          include: { size: true, color: true, product: true },
+        });
+        const byId = new Map(variants.map((v) => [v.id, v]));
+        const raw = [...quantities].map(([variantId, quantity]) => {
+          const v = byId.get(variantId);
+          if (!v) {
+            throw validationException([
+              { message: `Variant ${variantId} is not available`, path: ['items'] },
+            ]);
+          }
+          return {
+            variantId,
+            productId: v.productId,
+            productName: v.product.name,
+            sizeName: sizeLabel(v.size),
+            colorName: v.color.nameFr,
+            unitPrice: v.product.sellingPrice,
+            oldPrice: v.product.oldPrice,
+            unitCost: v.product.purchasePrice,
+            quantity,
+          };
+        });
+        const give = new Map<number, number>();
+        for (const item of order.items) {
+          if (item.variantId !== null) {
+            give.set(item.variantId, (give.get(item.variantId) ?? 0) + item.quantity);
+          }
+        }
+        // Fixed order, so two edits never wait for each other's rows.
+        for (const [variantId, quantity] of [...give].sort((a, b) => a[0] - b[0])) {
+          await tx.variant.updateMany({
+            where: { id: variantId },
+            data: { stock: { increment: quantity } },
+          });
+        }
+        for (const line of [...raw].sort((a, b) => a.variantId - b.variantId)) {
+          const taken = await tx.variant.updateMany({
+            where: { id: line.variantId, stock: { gte: line.quantity } },
+            data: { stock: { decrement: line.quantity } },
+          });
+          if (taken.count === 0) {
+            throw new ConflictException(
+              `Not enough stock for ${line.productName} (${line.sizeName}, ${line.colorName})`,
+            );
+          }
+        }
+        lines = applyOffers(raw, await activeOffers(tx, raw.map((l) => l.productId)));
+      }
+
+      const subtotal = lines
+        ? lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0)
+        : order.subtotal;
+      let discount = order.discount;
+      if (lines && order.couponCode) {
+        const coupon = await tx.coupon.findUnique({ where: { code: order.couponCode } });
+        discount = Math.min(coupon?.value ?? 0, subtotal);
+      }
+      const deliveryFee = deliveryFeeFor(subtotal - discount, deliveryType, wilaya);
+      const total = subtotal - discount + deliveryFee;
+      if (total > MAX_ORDER_TOTAL) {
+        throw validationException([
+          { message: `An order cannot exceed ${MAX_ORDER_TOTAL} DA`, path: ['items'] },
+        ]);
+      }
+
+      const { items: _items, stopDeskId: _stopDeskId, ...fields } = dto;
+      await tx.order.update({
+        where: { id },
+        data: {
+          ...fields,
+          wilayaId,
+          deliveryType,
+          ...(deliveryType === 'home'
+            ? { stopDeskId: null, stopDeskName: null }
+            : desk
+              ? { stopDeskId: desk.id, stopDeskName: desk.name }
+              : {}),
+          subtotal,
+          discount,
+          deliveryFee,
+          total,
+          ...(lines ? { items: { deleteMany: {}, create: lines } } : {}),
+        },
+      });
+
+      // The coupon this order earns depends on its full-price pieces.
+      if (lines && !order.couponCode) {
+        const earned = await tx.coupon.findUnique({ where: { earnedOrderId: id } });
+        if (earned && !earned.redeemedOrderId) {
+          const value = couponValueFor(
+            fullPricePieces(lines.map((l) => ({ ...l, oldPrice: l.oldPrice ?? null }))),
+          );
+          if (value === 0) await tx.coupon.delete({ where: { id: earned.id } });
+          else if (value !== earned.value) {
+            await tx.coupon.update({ where: { id: earned.id }, data: { value } });
+          }
+        }
+      }
+
+      // The parcel carries the contact, the address, the price and the items: any change but the note makes it stale.
+      const changed = Object.keys(dto).some((key) => key !== 'note');
+      const hasParcel = order.trackingNumber !== null && changed;
+      if (hasParcel) {
+        await tx.order.update({
+          where: { id },
+          data: { trackingNumber: null, shipmentStatus: 'none', shipmentError: null },
+        });
+      }
+      return { oldTracking: hasParcel ? order.trackingNumber : null, parcelStale: hasParcel };
+    });
+
+    if (parcelStale && oldTracking) {
+      await this.shipments.cancelParcel(oldTracking);
+      await this.shipments.createParcel(id);
     }
-    await this.prisma.order.update({ where: { id }, data: dto });
     return this.findOne(id);
+  }
+
+  /**
+   * Deletes the order for good. Units still held by a pending or confirmed
+   * order go back to the stock; the parcel is cancelled; the coupon the order
+   * used becomes usable again; the coupon it earned goes with it, unless
+   * someone already spent it.
+   */
+  async remove(id: number) {
+    const trackingNumber = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "orders" WHERE "id" = ${id} FOR UPDATE`;
+      const order = await tx.order.findUnique({ where: { id }, include: { items: true } });
+      if (!order) throw new NotFoundException(`Order ${id} not found`);
+      const earned = await tx.coupon.findUnique({ where: { earnedOrderId: id } });
+      if (earned?.redeemedOrderId) {
+        throw new ConflictException('The coupon this order earned was already used');
+      }
+      if (order.status === 'pending' || order.status === 'confirmed') {
+        const give = new Map<number, number>();
+        for (const item of order.items) {
+          if (item.variantId !== null) {
+            give.set(item.variantId, (give.get(item.variantId) ?? 0) + item.quantity);
+          }
+        }
+        for (const [variantId, quantity] of [...give].sort((a, b) => a[0] - b[0])) {
+          await tx.variant.updateMany({
+            where: { id: variantId },
+            data: { stock: { increment: quantity } },
+          });
+        }
+      }
+      if (earned) await tx.coupon.delete({ where: { id: earned.id } });
+      await tx.coupon.updateMany({
+        where: { redeemedOrderId: id },
+        data: { redeemedOrderId: null },
+      });
+      await tx.order.delete({ where: { id } });
+      return order.trackingNumber;
+    });
+    if (trackingNumber) await this.shipments.cancelParcel(trackingNumber);
   }
 
   /** Every status change goes through here, the admin's and the carrier's. */
