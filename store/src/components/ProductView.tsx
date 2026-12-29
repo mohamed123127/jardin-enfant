@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
+import { useCartDrawer } from "./CartDrawer";
 import { discountPercent, formatPrice, sizeLabel } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import { addToCart as trackAddToCart, viewContent } from "@/lib/metaPixel";
@@ -15,6 +16,7 @@ import { OffersCarousel } from "./OffersCarousel";
 export function ProductView({ product, isDress = false }: { product: ProductDetail; isDress?: boolean }) {
   const { lang, t } = useLang();
   const cart = useCart();
+  const drawer = useCartDrawer();
   const router = useRouter();
 
   const colors = useMemo(() => {
@@ -279,7 +281,7 @@ export function ProductView({ product, isDress = false }: { product: ProductDeta
           <button
             type="button"
             disabled={!canBuy}
-            onClick={addToCart}
+            onClick={() => addToCart() && drawer.open()}
             className="h-12 flex-1 rounded-xl bg-brand font-bold text-white shadow-md shadow-brand/30 transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none"
           >
             {sizeId != null && !canBuy ? `ⓘ ${t.soldOut}` : t.addToCart}

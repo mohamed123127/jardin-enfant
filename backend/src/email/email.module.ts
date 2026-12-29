@@ -3,11 +3,12 @@ import { AdminMailer } from './admin-mailer.js';
 import { CustomerMailer } from './customer-mailer.js';
 import { EmailJsCustomerMailer } from './emailjs-customer.mailer.js';
 import { ResendCustomerMailer } from './resend-customer.mailer.js';
-import { EmailJsMailer } from './emailjs.mailer.js';
+import { TelegramMailer } from './telegram.mailer.js';
 
 @Module({
   providers: [
-    { provide: AdminMailer, useClass: EmailJsMailer },
+    // The owner hears about new orders in a Telegram group.
+    { provide: AdminMailer, useClass: TelegramMailer },
     // Resend when its key is set (the store's own domain, fewer spam folders), EmailJS otherwise.
     {
       provide: CustomerMailer,

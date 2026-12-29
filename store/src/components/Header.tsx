@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { NAV_AFTER_SHOP, NAV_BEFORE_SHOP, SHOP_MENU_END, SHOP_MENU_START } from "@/data/nav";
 import { useCart } from "@/lib/cart";
+import { useCartDrawer } from "./CartDrawer";
 import { useLang } from "@/lib/i18n";
 import type { Category } from "@/lib/types";
 import { Logo } from "./Logo";
@@ -14,6 +15,10 @@ type MenuItem = { key: string; href: string; label: string };
 
 export function Header({ categories = [] }: { categories?: Category[] }) {
   const { count } = useCart();
+  const drawer = useCartDrawer();
+  const path = usePathname();
+  // On the cart and checkout pages the icon goes to the cart page; elsewhere it opens the side bar.
+  const sideBar = path !== "/cart" && path !== "/checkout";
   const { lang, setLang, t } = useLang();
   const shopMenu: MenuItem[] = [
     ...SHOP_MENU_START.map((n) => ({ ...n, label: t[n.key] })),
@@ -75,7 +80,16 @@ export function Header({ categories = [] }: { categories?: Category[] }) {
             <circle cx="12" cy="8" r="4" />
             <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
           </IconButton>
-          <Link href="/cart" aria-label={`${t.cart} (${count})`} className="relative p-2">
+          <Link
+            href="/cart"
+            aria-label={`${t.cart} (${count})`}
+            className="relative p-2"
+            onClick={(e) => {
+              if (!sideBar) return;
+              e.preventDefault();
+              drawer.open();
+            }}
+          >
             <CartIcon className="h-6 w-6" />
             <span className="absolute end-0 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-eid-gold px-1 text-[10px] font-extrabold text-eid-green">
               {count}

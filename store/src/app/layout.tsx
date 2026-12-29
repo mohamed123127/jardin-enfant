@@ -4,6 +4,7 @@ import { Baloo_2, Cairo, Plus_Jakarta_Sans } from "next/font/google";
 import { DELIVERY_WILAYAS } from "@/data/delivery";
 import { MetaPixel } from "@/components/MetaPixel";
 import { WhatsappButton } from "@/components/WhatsappButton";
+import { CartDrawerProvider } from "@/components/CartDrawer";
 import { CartProvider } from "@/lib/cart";
 import { LangProvider } from "@/lib/i18n";
 import "./globals.css";
@@ -23,8 +24,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <LangProvider>
           <CartProvider>
-            {children}
-            <WhatsappButton />
+            <CartDrawerProvider>
+              {children}
+              <WhatsappButton />
+            </CartDrawerProvider>
           </CartProvider>
         </LangProvider>
         <Suspense>

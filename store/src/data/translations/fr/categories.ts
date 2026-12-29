@@ -4,7 +4,7 @@ export const categories = {
   catBoys: "Garçons",
   catGirls: "Filles",
   catBabies: "Bébé",
-  catSets2: "Ensemble 2 pièces",
+  catSets4: "Ensemble 4 pièces",
   catSets3: "Ensemble 3 pièces",
   catRobe: "Robes",
   catTshirts: "T-Shirt",

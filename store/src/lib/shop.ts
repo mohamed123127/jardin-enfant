@@ -98,7 +98,15 @@ export const usedCategories = (products: ProductListItem[], all: ShopCategory[])
   const used = new Set(products.flatMap((p) => p.categoryIds ?? []));
   return all.filter((c) => used.has(c.id));
 };
+/** Names the landing page cards use: the ids differ between the test and the live shop, the names do not. */
+const CAT_KEYS: Record<string, RegExp> = {
+  robe: /^\s*robes?\s*$/i,
+  set3: /ensembles?\s*3/i,
+  set4: /ensembles?\s*4/i,
+};
 export const parseCat = (v: string | null, all: ShopCategory[]) => {
   const id = Number(v);
-  return all.some((c) => c.id === id) ? id : null;
+  if (all.some((c) => c.id === id)) return id;
+  const key = v ? CAT_KEYS[v] : undefined;
+  return key ? (all.find((c) => key.test(c.nameFr))?.id ?? null) : null;
 };
